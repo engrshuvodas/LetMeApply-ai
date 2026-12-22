@@ -1,0 +1,149 @@
+.links-ui,
+.clients {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.links-ui {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+.clients {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.links-ui section,
+.consent-ui section {
+  padding: clamp(18px, 2.1vw, 30px);
+  min-width: 0;
+}
+.links-ui p,
+.consent-ui p,
+.clients li {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.links-ui h2,
+.consent-ui h2 {
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.eyeline {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  margin-bottom: 12px;
+}
+.copybox,
+.client-title,
+.linkrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.copybox {
+  margin-top: 18px;
+}
+.copybox input,
+.links-ui pre,
+.consent-ui code {
+  min-width: 0;
+  flex: 1;
+  background: var(--field);
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  font: 13px/1.6 monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.links-ui summary,
+.links-ui a,
+.consent-ui a {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 650;
+  font-size: 14px;
+}
+.clients details {
+  margin-top: 20px;
+}
+.clients ol {
+  padding-left: 20px;
+}
+.glyph {
+  display: grid;
+  place-items: center;
+  font: 700 20px monospace;
+  width: 44px;
+  height: 44px;
+  color: white;
+  background: linear-gradient(140deg, #6678fa, #34387f);
+  border-radius: 14px;
+}
+.glyph.clay {
+  background: linear-gradient(140deg, #ee996f, #b25134);
+  font-size: 27px;
+}
+.linkrow,
+#recheck {
+  margin-left: auto;
+}
+.linkrow {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.linkrow button {
+  color: var(--peach);
+}
+#switch-account {
+  color: #eeeaff;
+  background: none;
+  margin: auto;
+  display: block;
+}
+.consent-ui {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 18px;
+}
+.consent-ui section {
+  max-width: 510px;
+  width: 100%;
+}
+.consent-ui code {
+  display: block;
+  margin-bottom: 16px;
+}
+.consent-ui label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  padding: 12px 0;
+}
+.consent-ui input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.consent-ui .client-title {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+@media (max-width: 740px) {
+  .clients {
+    grid-template-columns: 1fr;
+  }
+  .copybox input {
+    flex-basis: 100%;
+  }
+}

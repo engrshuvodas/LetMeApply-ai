@@ -1,0 +1,6 @@
+/work/
+/outputs/README.md
+/node_modules/
+/dist/
+.env*
+.vercel

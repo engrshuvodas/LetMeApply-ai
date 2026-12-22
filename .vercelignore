@@ -1,0 +1,6 @@
+work/
+.env*
+node_modules/
+dist/
+tests/
+.git/
