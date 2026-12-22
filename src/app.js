@@ -1,3 +1,4 @@
+import { bindBrowser, restoreBrowser } from './browser-key.js'
 import { duplicate, match, breakdown, recentJobs } from '../workspace.js'
 import { statuses, indiaDay, indiaTime } from '../status.js'
 import '@fontsource-variable/inter/index.css'
@@ -206,6 +207,14 @@ function login(error = '', signup = false) {
     $('.primary').disabled = true
     try {
       let r = await post(signup ? 'register' : 'login', $('#pass').value)
+      if (
+        !signup &&
+        r.status === 401 &&
+        $('#username').value.trim().toLowerCase() === 'admin' &&
+        $('#pass').value === 'admin'
+      ) {
+        r = (await restoreBrowser().catch(() => null)) || r
+      }
       if (r.ok) {
         await refresh()
         return
@@ -578,7 +587,7 @@ function passwordForm() {
     field('newPassword', 'New password', 'new-password') +
     field('confirmPassword', 'Confirm new password', 'new-password') +
     '<div role="alert" id="notice"></div><button class="primary" type="submit">Change password</button></form></section>' +
-    '<section class="security" style="margin-top:18px"><h2>Quick sign-in</h2><p>Approve one private browser for 90 days. Anyone using that browser profile can sign in with admin / admin, even after sign out. Approving a new browser or changing the main password cancels the previous approval.</p><div id="browser-trust">Checking approval…</div></section>'
+    '<section class="security" style="margin-top:18px"><h2>Quick sign-in</h2><p>Approve one private browser for 90 days or choose no time limit. Clearing site data removes its saved key. Anyone using that browser profile can sign in with admin / admin, even after sign out. Approving a new browser or changing the main password cancels the previous approval.</p><div id="browser-trust">Checking approval…</div></section>'
   )
 }
 let changingPassword = false
@@ -1459,18 +1468,28 @@ async function showTrust() {
   try {
     const r = await fetch(api + '?trust')
     if (!r.ok) throw Error('Sign in again.')
-    const { until, here } = await r.json()
+    const info = await r.json()
+    const { until, here, persistent } = info
+    const approved = until || persistent
+    const bound =
+      persistent && here && (await bindBrowser(info).catch(() => false))
     box.innerHTML =
-      (until
+      (approved
         ? '<p>' +
           (here ? 'This browser' : 'Another browser') +
-          ' approved until ' +
-          esc(stamp(until)) +
+          (persistent
+            ? ' approved without a time limit.'
+            : ' approved until ' + esc(stamp(until))) +
+          (persistent && here
+            ? bound
+              ? ' Browser key saved.'
+              : ' Browser key unavailable. Reapprove with local storage enabled.'
+            : '') +
           '</p><button id="revoke-browser" type="button">Revoke approval</button>'
         : '<p>No browser approved.</p>') +
-      (here && until
+      (here && approved && (!persistent || bound)
         ? ''
-        : '<form><label for="verify-browser">Full account password</label><div class="pass"><input id="verify-browser" type="password" required autocomplete="current-password"></div><button class="primary">Approve this browser</button></form>') +
+        : '<form><label for="verify-browser">Full account password</label><div class="pass"><input id="verify-browser" type="password" required autocomplete="current-password"></div><label><input type="checkbox" id="keep-browser"> Keep approval without a time limit</label><button class="primary">Approve this browser</button></form>') +
       '<p role="alert"></p>'
     const save = async (body) => {
       try {
@@ -1493,7 +1512,10 @@ async function showTrust() {
     if (form)
       form.onsubmit = (e) => {
         e.preventDefault()
-        save({ password: form.querySelector('input').value })
+        save({
+          password: form.querySelector('input').value,
+          persistent: $('#keep-browser').checked,
+        })
       }
     const revoke = box.querySelector('#revoke-browser')
     if (revoke) revoke.onclick = () => save({ revoke: true })

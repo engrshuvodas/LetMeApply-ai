@@ -18,7 +18,8 @@ try {
   await p.goto(url + '/#settings')
   await p.locator('#switch-account').click()
   await p.fill('#username', 'check-' + randomBytes(10).toString('hex'))
-  await p.fill('#pass', randomBytes(30).toString('hex'))
+  const fullPassword = randomBytes(30).toString('hex')
+  await p.fill('#pass', fullPassword)
   await p.locator('button[type="submit"]').click()
   await p.getByText('Set up Codex').click()
   await p.getByText('No apps connected yet').waitFor()
@@ -101,6 +102,27 @@ try {
   await p.getByText('Disconnect', { exact: true }).click()
   await p.getByText('No apps connected yet').waitFor()
   await client.close()
+  await p.getByRole('button', { name: 'Security', exact: true }).click()
+  await p.fill('#verify-browser', fullPassword)
+  await p.check('#keep-browser')
+  await p.getByText('Approve this browser', { exact: true }).click()
+  await p.getByText(/Browser key saved/).waitFor()
+  // Simulate an expired cookie without removing the browser key.
+  await p.context().clearCookies()
+  await p.reload()
+  const quick = async () => {
+    await p.fill('#username', 'admin')
+    await p.fill('#pass', 'admin')
+    await p.locator('button[type="submit"]').click()
+  }
+  await quick()
+  await p.getByText(/Browser key saved/).waitFor()
+  await p.getByText('Revoke approval').click()
+  await quick()
+  await p.getByText(/This browser is not approved/).waitFor()
+  console.log(
+    'Persistent quick login after cookie expiry and revocation passed.',
+  )
   assert.deepEqual(errors, [])
   console.log(
     'Browser signup, mobile layout, OAuth grant, SDK handshake, application visibility and disconnect passed.',
