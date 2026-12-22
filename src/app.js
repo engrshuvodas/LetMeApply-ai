@@ -254,6 +254,16 @@ function markdown(s) {
       a.rel = 'noopener noreferrer'
     } else {
       a.removeAttribute('href')
+      if (u.startsWith('outputs/')) {
+        const file = db.workspace.documents.find(
+          (d) => d.file && 'outputs/' + encodeURIComponent(d.name) === u,
+        )
+        if (file) {
+          a.href = fileUrl(file)
+          a.target = '_blank'
+          a.rel = 'noopener'
+        }
+      }
       if (u === 'JOB-APPLICATIONS.md' || u === 'RESUME-REVIEW.md') {
         a.dataset.action = u.startsWith('JOB') ? 'page1' : 'review'
         a.href = '#'
@@ -395,7 +405,7 @@ function detail(id) {
   detailVersion = db.version
   selected = id
   const j = db.jobs.find((j) => j.id === id)
-  const doc = { review: db.review, report: db.report, activity: db.activity }[
+  const doc = { review: db.review, report: db.report, activity: db.activity, journey: db.journey }[
     id
   ]
   if (!j && !doc) {
@@ -1178,6 +1188,9 @@ function matches() {
     .join('')}</section>`
 }
 function library() {
+  const journey = db.journey
+    ? '<button class="legend" data-action="journey">My job search journey' + i('chevron-right') + '</button>'
+    : ''
   return `<section class="pad library">${sub('Document versions', 'Save a new version, then link it to a job in Edit job.', cmd('newdoc', 'New version', 'plus', 'primary'))}${[
     'Resume',
     'Cover letter',
@@ -1193,7 +1206,7 @@ function library() {
           )
           .join('')}`,
     )
-    .join('')}</section>`
+    .join('')}${journey}</section>`
 }
 function worklog() {
   const logs = db.workspace.logs
@@ -1405,7 +1418,7 @@ document.onclick = async (e) => {
     return refresh()
   }
   if (a === 'close') return modal.close()
-  if (['review', 'report'].includes(a)) return detail(a)
+  if (['review', 'report', 'journey'].includes(a)) return detail(a)
   modal.close()
   query = ''
   filter = 0

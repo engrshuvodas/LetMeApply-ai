@@ -47,5 +47,7 @@ export function data(text) {
       }
     })
   const payload = { jobs, report, review, activity, workspace }
+  const journey = text('outputs/README.md')
+  if (journey) payload.journey = journey
   return { ...payload, version: hash(JSON.stringify(payload)).toString('hex') }
 }
