@@ -40,7 +40,9 @@ const limit = rateLimit({
   windowMs: 600000,
   limit: 15,
   skip: (req) =>
-    !['login', 'register', 'password'].some((k) => Object.hasOwn(req.query, k)),
+    !['login', 'register', 'password', 'trust', 'pair'].some((k) =>
+      Object.hasOwn(req.query, k),
+    ),
 })
 app.all(
   '/api/dashboard',
@@ -66,22 +68,73 @@ app.all(
       cookie('', 0)
       return res.json({})
     }
+    // The browser holds the random secret. The displayed fingerprint cannot sign in.
+    const device = open(
+      'browser',
+      req.get('cookie')?.match(/(?:^|; *)mh_device=([^;]+)/)?.[1],
+    )
+    function issueDevice(id) {
+      const secret = nonce()
+      const ttl = 90 * 86400
+      res.cookie('mh_device', sign('browser', { id, secret }, ttl), {
+        httpOnly: true,
+        secure: !!process.env.VERCEL,
+        sameSite: 'strict',
+        path: '/api',
+        maxAge: ttl * 1000,
+      })
+      return digest(secret)
+    }
+    if (post && has('pair')) {
+      if (!/^[a-z0-9][a-z0-9_-]{2,39}$/.test(b.username))
+        return res.sendStatus(400)
+      const id = digest(b.username)
+      const fingerprint =
+        device?.id === id ? digest(device.secret) : issueDevice(id)
+      return res.json({ fingerprint })
+    }
     if (post && (has('login') || has('register'))) {
       const name = String(b.username || '')
         .trim()
         .toLowerCase()
+      if (
+        has('login') &&
+        !has('register') &&
+        name === 'admin' &&
+        b.password === 'admin'
+      ) {
+        const owner = device && (await account(device.id))
+        const trusted = owner?.u.trustedBrowser
+        if (
+          !trusted ||
+          trusted.until <= Date.now() ||
+          trusted.fingerprint !== digest(device.secret)
+        )
+          return res
+            .status(401)
+            .json({
+              error:
+                'This browser is not approved. Use your full account credentials.',
+            })
+        cookie(
+          sign(
+            'session',
+            { id: owner.id, key: owner.u.session, device: trusted.grant },
+            43200,
+          ),
+        )
+        return res.json({})
+      }
       if (
         !/^[a-z0-9][a-z0-9_-]{2,39}$/.test(name) ||
         typeof b.password !== 'string' ||
         b.password.trim().length < 12 ||
         b.password.length > 128
       )
-        return res
-          .status(400)
-          .json({
-            error:
-              'Use a 3–40 character username and a 12–128 character password.',
-          })
+        return res.status(400).json({
+          error:
+            'Use a 3–40 character username and a 12–128 character password.',
+        })
       const id = digest(name),
         a = await account(id)
       let u = a?.u
@@ -104,7 +157,51 @@ app.all(
     const a = ticket && (await account(ticket.id))
     if (!a || ticket.key !== a.u.session) return res.status(401).json({})
     const { u } = a
+    const trusted = u.trustedBrowser
+    if (
+      ticket.device &&
+      (!trusted ||
+        ticket.device !== trusted.grant ||
+        trusted.until <= Date.now() ||
+        device?.id !== a.id ||
+        digest(device.secret) !== trusted.fingerprint)
+    )
+      return res.status(401).json({})
+    if (!post && has('trust')) {
+      return res.json({
+        until: trusted?.until > Date.now() ? trusted.until : null,
+        here:
+          !!trusted &&
+          device?.id === a.id &&
+          trusted.fingerprint === digest(device.secret),
+      })
+    }
     if (post) {
+      if (has('trust')) {
+        if (b.revoke === true) {
+          delete u.trustedBrowser
+          await a.commit()
+          if (ticket.device) cookie('', 0)
+          return res.json({ signedOut: !!ticket.device })
+        }
+        if (!(await verify(b.password, u.password)))
+          return res
+            .status(403)
+            .json({ error: 'Enter your full account password.' })
+        if (
+          b.fingerprint !== undefined &&
+          !/^[a-f0-9]{64}$/.test(b.fingerprint)
+        )
+          return res.sendStatus(400)
+        const fingerprint = b.fingerprint ?? issueDevice(a.id)
+        u.trustedBrowser = {
+          fingerprint,
+          grant: nonce(),
+          until: Date.now() + 90 * 86400000,
+        }
+        await a.commit()
+        return res.json({ until: u.trustedBrowser.until })
+      }
       if (has('password')) {
         if (!(await verify(b.password, u.password)))
           return res.status(403).json({ error: 'Incorrect current password.' })
@@ -117,6 +214,7 @@ app.all(
         )
           throw new Invalid('Choose a different 12–128 character password.')
         u.password = await encode(b.newPassword)
+        delete u.trustedBrowser
         u.session = nonce()
         u.grants = []
         await a.commit()
@@ -192,11 +290,9 @@ app.use((err, req, res, next) => {
   if (err instanceof Conflict)
     return res.status(409).json({ error: 'Please sync before retrying.' })
   if (err.name === 'InvalidRequestError' || err.name === 'InvalidScopeError')
-    return res
-      .status(400)
-      .json({
-        error: 'Request expired or invalid. Start again from the AI client.',
-      })
+    return res.status(400).json({
+      error: 'Request expired or invalid. Start again from the AI client.',
+    })
   console.error('Request failed', err.name, err.code)
   res.status(500).json({ error: 'Unable to complete this request.' })
 })

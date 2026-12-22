@@ -191,7 +191,7 @@ function login(error = '', signup = false) {
   syncedAt = ''
   syncState = 'Sync now'
   query = ''
-  root.innerHTML = `<div class="login"><form>${brand}<h1>${signup ? 'Create account' : 'Welcome back'}</h1><p>${signup ? 'Choose a unique username and a password of at least 12 characters. Keep them safe.' : 'Sign in to your private job search dashboard.'}</p><label for="username">Username</label><div class="pass"><input id="username" required autocomplete="username" minlength="3" maxlength="40" placeholder="Your username"></div><label for="pass">Dashboard password</label><div class="pass"><input type="password" id="pass" required minlength="12" maxlength="128" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="Enter password"><button type="button" aria-label="Show password" id="eye">${i('eye')}</button></div><button class="primary" type="submit">${signup ? 'Create account' : 'Sign in'} ${i('arrow-right')}</button><button id="switch-account" type="button">${signup ? 'Back to sign in' : 'Create an account'}</button><small role="alert">${esc(error)}</small></form></div>`
+  root.innerHTML = `<div class="login"><form>${brand}<h1>${signup ? 'Create account' : 'Welcome back'}</h1><p>${signup ? 'Choose a unique username and a password of at least 12 characters. Keep them safe.' : 'Sign in to your private job search dashboard.'}</p><label for="username">Username</label><div class="pass"><input id="username" required autocomplete="username" minlength="3" maxlength="40" placeholder="Your username"></div><label for="pass">Dashboard password</label><div class="pass"><input type="password" id="pass" required minlength="${signup ? 12 : 1}" maxlength="128" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="Enter password"><button type="button" aria-label="Show password" id="eye">${i('eye')}</button></div><button class="primary" type="submit">${signup ? 'Create account' : 'Sign in'} ${i('arrow-right')}</button><button id="switch-account" type="button">${signup ? 'Back to sign in' : 'Create an account'}</button><small role="alert">${esc(error)}</small></form></div>`
   icons()
   $('#eye').onclick = () => {
     let p = $('#pass')
@@ -405,9 +405,12 @@ function detail(id) {
   detailVersion = db.version
   selected = id
   const j = db.jobs.find((j) => j.id === id)
-  const doc = { review: db.review, report: db.report, activity: db.activity, journey: db.journey }[
-    id
-  ]
+  const doc = {
+    review: db.review,
+    report: db.report,
+    activity: db.activity,
+    journey: db.journey,
+  }[id]
   if (!j && !doc) {
     modal.close()
     return
@@ -574,11 +577,13 @@ function passwordForm() {
     field('password', 'Current password', 'current-password') +
     field('newPassword', 'New password', 'new-password') +
     field('confirmPassword', 'Confirm new password', 'new-password') +
-    '<div role="alert" id="notice"></div><button class="primary" type="submit">Change password</button></form></section>'
+    '<div role="alert" id="notice"></div><button class="primary" type="submit">Change password</button></form></section>' +
+    '<section class="security" style="margin-top:18px"><h2>Quick sign-in</h2><p>Approve one private browser for 90 days. Anyone using that browser profile can sign in with admin / admin, even after sign out. Approving a new browser or changing the main password cancels the previous approval.</p><div id="browser-trust">Checking approval…</div></section>'
   )
 }
 let changingPassword = false
 function bindSettings() {
+  showTrust()
   const form = $('#change-password')
   const notice = $('#notice')
   const button = form.querySelector('[type=submit]')
@@ -1189,7 +1194,9 @@ function matches() {
 }
 function library() {
   const journey = db.journey
-    ? '<button class="legend" data-action="journey">My job search journey' + i('chevron-right') + '</button>'
+    ? '<button class="legend" data-action="journey">My job search journey' +
+      i('chevron-right') +
+      '</button>'
     : ''
   return `<section class="pad library">${sub('Document versions', 'Save a new version, then link it to a job in Edit job.', cmd('newdoc', 'New version', 'plus', 'primary'))}${[
     'Resume',
@@ -1446,7 +1453,71 @@ modal.onclick = (e) => {
   if (saving || savingForm) return
   if (e.target === modal) modal.close()
 }
-refresh()
+async function showTrust() {
+  const box = $('#browser-trust')
+  if (!box) return
+  try {
+    const r = await fetch(api + '?trust')
+    if (!r.ok) throw Error('Sign in again.')
+    const { until, here } = await r.json()
+    box.innerHTML =
+      (until
+        ? '<p>' +
+          (here ? 'This browser' : 'Another browser') +
+          ' approved until ' +
+          esc(stamp(until)) +
+          '</p><button id="revoke-browser" type="button">Revoke approval</button>'
+        : '<p>No browser approved.</p>') +
+      (here && until
+        ? ''
+        : '<form><label for="verify-browser">Full account password</label><div class="pass"><input id="verify-browser" type="password" required autocomplete="current-password"></div><button class="primary">Approve this browser</button></form>') +
+      '<p role="alert"></p>'
+    const save = async (body) => {
+      try {
+        const response = await fetch(api + '?trust', {
+          method: 'POST',
+          headers: { 'X-Mission': '1', 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        })
+        const result = await response.json()
+        if (!response.ok)
+          throw Error(result.error || 'Could not update approval.')
+        if (result.signedOut)
+          return login('Approval revoked. Sign in with your full account.')
+        await showTrust()
+      } catch (e) {
+        box.querySelector('[role=alert]').textContent = e.message
+      }
+    }
+    const form = box.querySelector('form')
+    if (form)
+      form.onsubmit = (e) => {
+        e.preventDefault()
+        save({ password: form.querySelector('input').value })
+      }
+    const revoke = box.querySelector('#revoke-browser')
+    if (revoke) revoke.onclick = () => save({ revoke: true })
+  } catch (e) {
+    box.textContent = e.message
+  }
+}
+async function pairBrowser(username) {
+  root.innerHTML = `<div class="login"><form>${brand}<h1>Quick sign-in</h1><p>Identify this browser for ${esc(username)}. Approval requires your full account credentials.</p><button class="primary">Identify this browser</button><div id="fingerprint" style="overflow-wrap:anywhere;margin:16px 0"></div><a href="/">Return to sign in</a></form></div>`
+  $('form').onsubmit = async (e) => {
+    e.preventDefault()
+    const r = await fetch(api + '?pair', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Mission': '1' },
+      body: JSON.stringify({ username }),
+    })
+    $('#fingerprint').textContent = r.ok
+      ? (await r.json()).fingerprint
+      : 'Unable to identify browser.'
+  }
+}
+const pairing = location.hash.match(/^#pair=([a-z0-9_-]{3,40})$/)
+if (pairing) pairBrowser(pairing[1])
+else refresh()
 setInterval(() => {
   if (db && !document.hidden && !location.hash.startsWith('#authorize='))
     refresh()
