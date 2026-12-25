@@ -8,7 +8,7 @@ body {
  background:#cedaf9; color:var(--ink); min-height:100dvh;
  -webkit-font-smoothing:antialiased; scrollbar-color:var(--line) transparent;
 }
-body.dark, body:has(.login) {
+body.dark, body:has(.login,.landing) {
  color-scheme:dark; --ink:#f5f6ff; --muted:#c1cbe4; --green:#b6bbff;
  --line:#ccd6ff22; --edge:#d6dcff38; --glow:#ffffff17;
  --panel:#111b4299; --field:#0a13374f; --hover:#a3b2fc21; --solid:#19244b;
@@ -21,8 +21,8 @@ body.dark, body:has(.login) {
 .dark .sky{background:#101536}
 .dark .sky svg{opacity:.65}
 .dark .sky::after{background:radial-gradient(ellipse at 0 16%,#00649568,transparent 44%),radial-gradient(ellipse at 91% 0,#7243ea5e,transparent 50%),linear-gradient(#090d290f,#0c0e36a6)}
-body:has(.login) .sky svg{opacity:1;filter:none}
-body:has(.login) .sky::after{background:linear-gradient(180deg,#080c2300 65%,#070c2d66)}
+body:has(.login,.landing) .sky svg{opacity:1;filter:none}
+body:has(.login,.landing) .sky::after{background:linear-gradient(180deg,#080c2300 65%,#070c2d66)}
 body :is(aside,section,.card,dialog,.login form,.lane),body.dark :is(aside,section,.card,dialog,.lane){
  color:var(--ink);
  background:linear-gradient(125deg,var(--glow),transparent 35%),var(--panel);
@@ -167,7 +167,7 @@ body .login form{background:linear-gradient(135deg,#ffffff20,#ffffff04),#1018408
  body .login form{padding:27px 22px 10px}
  .login h1{font-size:28px}
  .sky svg{width:165%;margin-left:-48%}
- body:has(.login) .sky svg{width:175%;margin-left:-73%;transform:translateY(-12%);height:115%}
+ body:has(.login,.landing) .sky svg{width:175%;margin-left:-73%;transform:translateY(-12%);height:115%}
  .login form{margin-top:70px}
  .library .legend b{white-space:normal}
  .pad,.docs,.activity,.security,.side section{padding:16px}
@@ -204,39 +204,39 @@ body .login form{background:linear-gradient(135deg,#ffffff20,#ffffff04),#1018408
  .login form{margin-top:0}
 }
 /* Cool molded glass, warm smoked glass */
-body:not(:has(.login)){
+body:not(:has(.login,.landing)){
  --ink:#19263a;--muted:#3b4c64;--panel:#e0ebfa42;--edge:#ffffff6e;--field:#eef6ff50;--glow:#ffffff60;--shade:#2d405d36;--line:#3b507323;
  --depth:inset 2px 2px 5px #ffffffbb,inset -3px -3px 5px #f3faff80,inset 0 0 13px #ffffff38,4px 7px 12px #30446132,-2px -2px 6px #ffffff62;
  --chart:#3455e7;--comparison:#8b43d7;
  background:linear-gradient(126deg,#d4dfef,#aabaCE 46%,#889eb5 100%) fixed
 }
-body.dark:not(:has(.login)){
+body.dark:not(:has(.login,.landing)){
  --ink:#fffafa;--muted:#e1dce4;--panel:#ffffff14;--edge:#ffffff14;--field:#ffffff11;--glow:#ffffff0b;--line:#ffffff1a;--hover:#ffffff1f;--solid:#332e35;--veil:#2a252bea;--shade:#130e1624;
  --green:#eee5b6;--blue:#a6d6ff;--lilac:#e8b9ff;--mint:#d3f1ad;--peach:#ffd599;
  --depth:inset 2px 2px 5px #ffffff36,inset -3px -3px 5px #ffffff18,inset 0 0 13px #ffffff0a,4px 7px 12px #11091145,-2px -2px 6px #ffffff0c;
  --chart:#fbdf5c;--comparison:#c9e8ab;
  background:radial-gradient(ellipse at 48% 49%,#965f4a 0%,#614c49 29%,transparent 65%),radial-gradient(ellipse at 12% 34%,#594e61,transparent 65%),linear-gradient(110deg,#302f3d,#2e2d2e) fixed;
 }
-body:not(:has(.login)) .sky{display:none}
-body:not(:has(.login)) :is(aside,section,.card,.lane){box-shadow:var(--depth);background:linear-gradient(130deg,var(--glow),transparent 52%),var(--panel);border:1px solid var(--edge);backdrop-filter:blur(20px);border-radius:21px}
-body:not(:has(.login)) header{border-radius:42px;padding:12px 22px;background:var(--panel);box-shadow:var(--depth);backdrop-filter:blur(15px)}
-body:not(:has(.login)) header h1{font-size:22px;letter-spacing:-.035em}
+body:not(:has(.login,.landing)) .sky{display:none}
+body:not(:has(.login,.landing)) :is(aside,section,.card,.lane){box-shadow:var(--depth);background:linear-gradient(130deg,var(--glow),transparent 52%),var(--panel);border:1px solid var(--edge);backdrop-filter:blur(20px);border-radius:21px}
+body:not(:has(.login,.landing)) header{border-radius:42px;padding:12px 22px;background:var(--panel);box-shadow:var(--depth);backdrop-filter:blur(15px)}
+body:not(:has(.login,.landing)) header h1{font-size:22px;letter-spacing:-.035em}
 header{margin-bottom:22px}
 main{padding-top:20px}
-body:not(:has(.login)) .primary{background:linear-gradient(145deg,#526484,#354766);border-radius:24px}
+body:not(:has(.login,.landing)) .primary{background:linear-gradient(145deg,#526484,#354766);border-radius:24px}
 body.dark .primary{background:#fff;color:#282434;box-shadow:0 4px 16px #170b1424}
 body.dark .primary:hover{background:#ffe2c7;color:#241822}
 body .header-tools .actions button{border-radius:24px}
-body:not(:has(.login)) .header-tools .actions button{box-shadow:2px 3px 7px #40577733,inset 1px 1px 3px #fff9}
+body:not(:has(.login,.landing)) .header-tools .actions button{box-shadow:2px 3px 7px #40577733,inset 1px 1px 3px #fff9}
 .dark .header-tools .actions button:not(.primary){background:#ffffff12;border-color:#ffffff1a;color:white}
-body:not(:has(.login)) .active,body:not(:has(.login)) .active:hover{background:#eaf4ff66;box-shadow:inset 1px 1px 3px #fff9,1px 3px 5px #37496c38;color:var(--ink)}
-body:not(:has(.login)) .brand svg{background:transparent;color:var(--ink);padding:2px;box-shadow:none}
-body:not(:has(.login)) .group-label{border-top:1px solid var(--line)}
-body:not(:has(.login)) .group-label:first-child{border:0}
+body:not(:has(.login,.landing)) .active,body:not(:has(.login,.landing)) .active:hover{background:#eaf4ff66;box-shadow:inset 1px 1px 3px #fff9,1px 3px 5px #37496c38;color:var(--ink)}
+body:not(:has(.login,.landing)) .brand svg{background:transparent;color:var(--ink);padding:2px;box-shadow:none}
+body:not(:has(.login,.landing)) .group-label{border-top:1px solid var(--line)}
+body:not(:has(.login,.landing)) .group-label:first-child{border:0}
 body.dark aside button.active{background:#ffffff21;border-color:#ffffff14;color:white;box-shadow:none}
 body.dark aside button{color:#e2dfe6}
 body.dark aside button:hover{background:#ffffff17;color:#fff}
-body.dark:not(:has(.login)) aside{background:#09090bd9}
+body.dark:not(:has(.login,.landing)) aside{background:#09090bd9}
 .grid{display:block}
 .spotlight{display:grid;gap:18px;margin-bottom:18px;grid-template-columns:1.18fr 1fr .96fr}
 .spotlight .stats{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
@@ -262,7 +262,7 @@ body .spotlight .card .ribbon{height:48%;opacity:.44}
 .pipeline .legend b{margin-left:auto}
 .pipeline .ring strong{font-size:24px}
 .agenda{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:11px 14px;overflow:auto;scrollbar-width:thin}
-body:not(:has(.login)) .agenda{border-radius:36px}
+body:not(:has(.login,.landing)) .agenda{border-radius:36px}
 .agenda button{flex:none;white-space:nowrap;padding:5px 12px 5px 6px;border-radius:20px;background:var(--field);font-weight:550;font-size:12px;gap:8px;min-height:33px}
 .agenda button:first-child{background:none;font-weight:700}
 .agenda b{padding:5px 8px;font-size:10px;letter-spacing:.02em;border-radius:14px;color:white;background:linear-gradient(125deg,#7a4ce7,#b755df);box-shadow:inset 1px 1px 2px #ffffff7a}
@@ -278,7 +278,7 @@ body:not(:has(.login)) .agenda{border-radius:36px}
 .dark .ring:before{filter:saturate(.83)}
 .dark .chart em{background:linear-gradient(#f3db90,#d88f6d)}
 .dark .applied-clock{color:#e2dce1}
-body:not(:has(.login)) .tools label,body:not(:has(.login)) select{border-radius:22px;background:var(--field)}
+body:not(:has(.login,.landing)) .tools label,body:not(:has(.login,.landing)) select{border-radius:22px;background:var(--field)}
 @keyframes trace-in{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes float-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes spin-in{from{opacity:0;transform:scale(.8) rotate(-60deg)}to{opacity:1;transform:none}}
@@ -293,21 +293,21 @@ body:not(:has(.login)) .tools label,body:not(:has(.login)) select{border-radius:
  .sky svg g:first-of-type{animation:flicker 6s ease-in-out infinite}
  .chart em{transform-origin:bottom;animation:float-in .65s ease}
 }
-body.dark:not(:has(.login)) .primary{background:#fff;color:#282434}
-body.dark:not(:has(.login)) .primary:hover{background:#ffe2c7}
-body.dark:not(:has(.login)) .header-tools .actions button{box-shadow:2px 3px 7px #150d1644,inset 1px 1px 3px #ffffff38}
-body.dark:not(:has(.login)) .active,body.dark:not(:has(.login)) .active:hover{background:#ffffff21;border-color:#ffffff14;color:white;box-shadow:inset 1px 1px 3px #ffffff30,1px 3px 5px #19111a32}
-body.dark:not(:has(.login)) aside{background:#100f13b3}
-body.dark:not(:has(.login)) .brand svg{color:white}
-body:not(:has(.login)) .header-tools [data-op="theme"]{width:88px;justify-content:center}
-body:not(:has(.login)) .header-tools #sync{min-width:90px;justify-content:center}
-body:not(:has(.login)) aside.open{background:var(--veil)}
+body.dark:not(:has(.login,.landing)) .primary{background:#fff;color:#282434}
+body.dark:not(:has(.login,.landing)) .primary:hover{background:#ffe2c7}
+body.dark:not(:has(.login,.landing)) .header-tools .actions button{box-shadow:2px 3px 7px #150d1644,inset 1px 1px 3px #ffffff38}
+body.dark:not(:has(.login,.landing)) .active,body.dark:not(:has(.login,.landing)) .active:hover{background:#ffffff21;border-color:#ffffff14;color:white;box-shadow:inset 1px 1px 3px #ffffff30,1px 3px 5px #19111a32}
+body.dark:not(:has(.login,.landing)) aside{background:#100f13b3}
+body.dark:not(:has(.login,.landing)) .brand svg{color:white}
+body:not(:has(.login,.landing)) .header-tools [data-op="theme"]{width:88px;justify-content:center}
+body:not(:has(.login,.landing)) .header-tools #sync{min-width:90px;justify-content:center}
+body:not(:has(.login,.landing)) aside.open{background:var(--veil)}
 @media(max-width:1340px){
  .spotlight{grid-template-columns:1fr 1fr}
  .spotlight .stats{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(max-width:800px){
- body:not(:has(.login)) header{border-radius:22px;padding:16px}
+ body:not(:has(.login,.landing)) header{border-radius:22px;padding:16px}
  .spotlight .stats{grid-template-columns:1fr 1fr}
  .spotlight{gap:12px}
 }
@@ -319,13 +319,13 @@ body:not(:has(.login)) aside.open{background:var(--veil)}
  .pipeline{padding:16px 22px}
  .pipeline .ring{max-width:118px}
  .spotlight .card{min-height:90px;padding:12px}
- body:not(:has(.login)) header h1{font-size:19px}
+ body:not(:has(.login,.landing)) header h1{font-size:19px}
  .header-tools .actions{gap:6px}
- body:not(:has(.login)) .header-tools [data-op="theme"]{width:76px}
- body:not(:has(.login)) .header-tools #sync{min-width:76px}
+ body:not(:has(.login,.landing)) .header-tools [data-op="theme"]{width:76px}
+ body:not(:has(.login,.landing)) .header-tools #sync{min-width:76px}
 }
 @media(max-width:375px){
  .spotlight .card{padding:9px;gap:6px}
  .spotlight .ico{width:27px;height:27px}
- body:not(:has(.login)) header{padding:12px}
+ body:not(:has(.login,.landing)) header{padding:12px}
 }

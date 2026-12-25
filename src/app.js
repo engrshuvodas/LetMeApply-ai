@@ -4,6 +4,7 @@ import '@fontsource-variable/inter/index.css'
 import '@fontsource-variable/manrope/index.css'
 import './style.css'
 import './glass.css'
+import './landing.css'
 import { connections, bindConnections, authorize } from './connections.js'
 import { admin, bindAdmin } from './admin.js'
 import { bookmarklet, captured } from './capture.js'
@@ -99,6 +100,8 @@ const $ = (s) => document.querySelector(s),
   modal = $('dialog'),
   api = '/api/dashboard'
 root.insertAdjacentHTML('beforebegin', sky)
+// The landing page is in the HTML itself, so search engines can read it.
+const landingPage = root.innerHTML
 const i = (name) => '<i data-lucide="' + name + '"></i>'
 const brand =
   '<div class="brand">' + i('compass') + '<span>LetMeApply AI</span></div>'
@@ -207,7 +210,27 @@ const post = (action, password) =>
     headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
     body: JSON.stringify({ password, username: $('#username')?.value }),
   })
+const landingHash = () =>
+  /^(#(video|how|features|assistant|questions))?$/.test(location.hash)
+function remember(signedIn) {
+  try {
+    if (signedIn) localStorage.signedIn = 1
+    else delete localStorage.signedIn
+  } catch {}
+  document.documentElement.classList.remove('wait')
+}
+// What a visitor without a session sees.
+function welcome() {
+  if (!landingHash()) return login('', location.hash === '#signup')
+  remember(false)
+  if ($('.landing')) return
+  root.innerHTML = landingPage
+  icons()
+  if (location.hash) $(location.hash).scrollIntoView()
+  else scrollTo(0, 0)
+}
 function login(error = '', signup = false) {
+  remember(false)
   epoch++
   db = null
   isAdmin = false
@@ -220,8 +243,9 @@ function login(error = '', signup = false) {
   syncedAt = ''
   syncState = 'Sync now'
   query = ''
-  root.innerHTML = `<div class="login"><form>${brand}<h1>${signup ? 'Create account' : 'Welcome back'}</h1><p>${signup ? 'Choose a unique username and a password of at least 5 characters. Keep them safe.' : 'Sign in to your private job search dashboard.'}</p><label for="username">Username or email</label><div class="pass"><input id="username" required autocomplete="username" minlength="3" maxlength="100" placeholder="Your username or email"></div><label for="pass">Dashboard password</label><div class="pass"><input type="password" id="pass" required minlength="${signup ? 5 : 1}" maxlength="128" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="Enter password"><button type="button" aria-label="Show password" id="eye">${i('eye')}</button></div><button class="primary" type="submit">${signup ? 'Create account' : 'Sign in'} ${i('arrow-right')}</button>${signup ? '<p class="signup-note">The site owner can see your username, sign-in times and which features you use.</p>' : ''}<button id="switch-account" type="button">${signup ? 'Back to sign in' : 'Create an account'}</button><small role="alert">${esc(error)}</small></form></div>`
+  root.innerHTML = `<div class="login"><form><a class="home" href="/" aria-label="LetMeApply AI home">${brand}</a><h1>${signup ? 'Create account' : 'Welcome back'}</h1><p>${signup ? 'Choose a unique username and a password of at least 5 characters. Keep them safe.' : 'Sign in to your private job search dashboard.'}</p><label for="username">Username or email</label><div class="pass"><input id="username" required autocomplete="username" minlength="3" maxlength="100" placeholder="Your username or email"></div><label for="pass">Dashboard password</label><div class="pass"><input type="password" id="pass" required minlength="${signup ? 5 : 1}" maxlength="128" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="Enter password"><button type="button" aria-label="Show password" id="eye">${i('eye')}</button></div><button class="primary" type="submit">${signup ? 'Create account' : 'Sign in'} ${i('arrow-right')}</button>${signup ? '<p class="signup-note">The site owner can see your username, sign-in times and which features you use.</p>' : ''}<button id="switch-account" type="button">${signup ? 'Back to sign in' : 'Create an account'}</button><small role="alert">${esc(error)}</small></form></div>`
   icons()
+  scrollTo(0, 0)
   $('#eye').onclick = () => {
     let p = $('#pass')
     p.type = p.type === 'password' ? 'text' : 'password'
@@ -1480,7 +1504,7 @@ async function refresh() {
       cache: 'no-store',
     })
     if (turn !== epoch || saving || savingForm) return
-    if (r.status === 401) return login()
+    if (r.status === 401) return welcome()
     if (!r.ok) throw Error('Sync failed')
     isAdmin = r.headers.get('X-Admin') === '1'
     if (page === 13 && !isAdmin) page = 0
@@ -1492,7 +1516,12 @@ async function refresh() {
       if (!db && location.hash === '#settings') page = 12
       if (!db && location.hash === '#security') page = 5
       if (!db && location.hash === '#admin' && isAdmin) page = 13
-      if (!db) countView()
+      if (!db) {
+        countView()
+        remember(true)
+        if (location.hash === '#signin' || location.hash === '#signup' || landingHash())
+          history.replaceState(null, '', location.pathname)
+      }
       db = next
       if (location.hash.startsWith('#authorize=')) {
         await authorize()
@@ -1513,7 +1542,14 @@ async function refresh() {
     busy = false
   }
 }
+// The large play button on the landing page goes away once the video starts.
+document.addEventListener('play', () => $('.play')?.remove(), true)
 document.onclick = async (e) => {
+  if ($('.play') && e.target.closest('.film')) {
+    const video = $('.film video')
+    video.controls = true
+    return video.play()
+  }
   if (saving || savingForm || changingPassword) return
   const op = e.target.closest('[data-op]')
   if (op) {
@@ -1605,12 +1641,18 @@ function resetPassword(token) {
   }
 }
 addEventListener('hashchange', () => {
-  if (location.hash.startsWith('#reset=')) location.reload()
+  if (location.hash.startsWith('#reset=')) return location.reload()
+  if (!db) return welcome()
   openCaptured()
 })
 const resetting = location.hash.match(/^#reset=([a-f0-9]{64}\.[\w-]{43})$/)
-if (resetting) resetPassword(resetting[1])
-else refresh()
+if (resetting) {
+  remember(false)
+  resetPassword(resetting[1])
+} else {
+  icons()
+  refresh()
+}
 setInterval(() => {
   if (db && !document.hidden && !location.hash.startsWith('#authorize='))
     refresh()
