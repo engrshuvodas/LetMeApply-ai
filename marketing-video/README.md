@@ -4,6 +4,7 @@
 - `LetMeApply-AI-Promo-small.mp4`: the same video in a smaller file, for phones and messaging
 - `LetMeApply-AI-Promo.srt`: subtitles to upload to YouTube or LinkedIn
 - `LetMeApply-AI-Thumbnail.png`: cover picture
+- `preview.webp`: short silent preview shown in the project README
 - `source/`: everything used to make it. The spoken text is in `script.json`.
 
 The app screens are real. The person, companies and jobs in them are made up.
