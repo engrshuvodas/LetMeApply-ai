@@ -47,6 +47,10 @@ body .primary:hover,.login .primary:hover {background:linear-gradient(118deg,#48
 body .primary:disabled{opacity:.65;transform:none;cursor:wait}
 body aside{inset:16px auto 16px 16px;width:224px;padding:23px 13px 16px;scrollbar-width:thin}
 .brand {font-size:20px;gap:9px;letter-spacing:-.04em}
+/* Keep the name on one line, with room for the sidebar scrollbar. */
+.brand span{white-space:nowrap}
+.brand svg{flex:none}
+aside .brand{font-size:18px;padding-right:0}
 body .brand svg,.login .brand svg {transform:none;color:white;width:35px;height:35px;padding:6px;border-radius:12px;background:linear-gradient(135deg,#4baeff,#7659fb 66%,#9357e5);box-shadow:0 4px 18px #544ffc38,inset 0 1px 2px #fff9}
 nav{margin:22px 0 18px;gap:3px}
 nav .group-label{font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);padding:14px 14px 6px}
