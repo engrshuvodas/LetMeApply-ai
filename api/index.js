@@ -13,7 +13,7 @@ import {
   newUser,
   Conflict,
 } from '../store.js'
-import { encode, verify } from '../credentials.js'
+import { encode, verify, validUsername } from '../credentials.js'
 import { auth, consent, requestInfo } from '../oauth.js'
 import { mcp } from '../mcp.js'
 import { Invalid } from '../mutate.js'
@@ -101,7 +101,7 @@ app.all(
       return digest(secret)
     }
     if (post && has('pair')) {
-      if (!/^[a-z0-9][a-z0-9_-]{2,39}$/.test(b.username))
+      if (!validUsername(b.username))
         return res.sendStatus(400)
       const id = digest(b.username)
       const fingerprint =
@@ -178,14 +178,14 @@ app.all(
         return res.json({})
       }
       if (
-        !/^[a-z0-9][a-z0-9_-]{2,39}$/.test(name) ||
+        !validUsername(name) ||
         typeof b.password !== 'string' ||
         b.password.trim().length < 12 ||
         b.password.length > 128
       )
         return res.status(400).json({
           error:
-            'Use a 3–40 character username and a 12–128 character password.',
+            'Use an email or a 3–40 character username, and a 12–128 character password.',
         })
       const id = digest(name),
         a = await account(id)

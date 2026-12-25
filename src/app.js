@@ -192,7 +192,7 @@ function login(error = '', signup = false) {
   syncedAt = ''
   syncState = 'Sync now'
   query = ''
-  root.innerHTML = `<div class="login"><form>${brand}<h1>${signup ? 'Create account' : 'Welcome back'}</h1><p>${signup ? 'Choose a unique username and a password of at least 12 characters. Keep them safe.' : 'Sign in to your private job search dashboard.'}</p><label for="username">Username</label><div class="pass"><input id="username" required autocomplete="username" minlength="3" maxlength="40" placeholder="Your username"></div><label for="pass">Dashboard password</label><div class="pass"><input type="password" id="pass" required minlength="${signup ? 12 : 1}" maxlength="128" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="Enter password"><button type="button" aria-label="Show password" id="eye">${i('eye')}</button></div><button class="primary" type="submit">${signup ? 'Create account' : 'Sign in'} ${i('arrow-right')}</button><button id="switch-account" type="button">${signup ? 'Back to sign in' : 'Create an account'}</button><small role="alert">${esc(error)}</small></form></div>`
+  root.innerHTML = `<div class="login"><form>${brand}<h1>${signup ? 'Create account' : 'Welcome back'}</h1><p>${signup ? 'Choose a unique username and a password of at least 12 characters. Keep them safe.' : 'Sign in to your private job search dashboard.'}</p><label for="username">Username or email</label><div class="pass"><input id="username" required autocomplete="username" minlength="3" maxlength="100" placeholder="Your username or email"></div><label for="pass">Dashboard password</label><div class="pass"><input type="password" id="pass" required minlength="${signup ? 12 : 1}" maxlength="128" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="Enter password"><button type="button" aria-label="Show password" id="eye">${i('eye')}</button></div><button class="primary" type="submit">${signup ? 'Create account' : 'Sign in'} ${i('arrow-right')}</button><button id="switch-account" type="button">${signup ? 'Back to sign in' : 'Create an account'}</button><small role="alert">${esc(error)}</small></form></div>`
   icons()
   $('#eye').onclick = () => {
     let p = $('#pass')
@@ -1537,7 +1537,7 @@ async function pairBrowser(username) {
       : 'Unable to identify browser.'
   }
 }
-const pairing = location.hash.match(/^#pair=([a-z0-9_-]{3,40})$/)
+const pairing = location.hash.match(/^#pair=([a-z0-9@._%+-]{3,100})$/)
 if (pairing) pairBrowser(pairing[1])
 else refresh()
 setInterval(() => {
