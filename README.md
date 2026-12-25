@@ -1,20 +1,20 @@
 
 <div align="center">
 
-# MISSION HIRED
+# LETMEAPPLY AI
 
 ### Your AI-Powered Job Search & Career Management Workspace
 
 **Find opportunities. Apply smarter. Remember every application.**
 
-Mission Hired connects your career profile, resume, job applications and AI assistants in one intelligent workspace.
+LetMeApply AI connects your career profile, resume, job applications and AI assistants in one intelligent workspace.
 
 Connect Codex or Claude through MCP to reduce repetitive work, manage applications and keep your job search organized — without starting from scratch in every AI conversation.
 
-<a href="https://mission-hired-saas.vercel.app/">
-  <img src="https://img.shields.io/badge/LAUNCH_MISSION_HIRED-4F46E5?style=for-the-badge&logo=vercel&logoColor=white" alt="Launch Mission Hired AI Job Tracker">
+<a href="https://letmeapply-ai.vercel.app/">
+  <img src="https://img.shields.io/badge/LAUNCH_LETMEAPPLY_AI-4F46E5?style=for-the-badge&logo=vercel&logoColor=white" alt="Launch LetMeApply AI AI Job Tracker">
 </a>
-<a href="https://github.com/engrshuvodas/mission-hired-saas/issues">
+<a href="https://github.com/engrshuvodas/LetMeApply-ai/issues">
   <img src="https://img.shields.io/badge/SHARE_FEEDBACK-181717?style=for-the-badge&logo=github&logoColor=white" alt="Share Feedback">
 </a>
 
@@ -24,8 +24,8 @@ Connect Codex or Claude through MCP to reduce repetitive work, manage applicatio
 ![AI Integration](https://img.shields.io/badge/AI_Integration-MCP-6366F1?style=flat-square)
 ![Authentication](https://img.shields.io/badge/Auth-OAuth_2.0-2563EB?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Web_SaaS-0EA5E9?style=flat-square)
-![GitHub Stars](https://img.shields.io/github/stars/engrshuvodas/mission-hired-saas?style=flat-square)
-![Last Commit](https://img.shields.io/github/last-commit/engrshuvodas/mission-hired-saas?style=flat-square)
+![GitHub Stars](https://img.shields.io/github/stars/engrshuvodas/LetMeApply-ai?style=flat-square)
+![Last Commit](https://img.shields.io/github/last-commit/engrshuvodas/LetMeApply-ai?style=flat-square)
 
 **Built for job seekers. Designed for the AI era.**
 
@@ -42,13 +42,13 @@ Connect Codex or Claude through MCP to reduce repetitive work, manage applicatio
 
 ## Overview
 
-**Mission Hired** is an AI-powered job application tracker and career management SaaS designed to make job searching more organized, efficient and less repetitive.
+**LetMeApply AI** is an AI-powered job application tracker and career management SaaS designed to make job searching more organized, efficient and less repetitive.
 
 Modern job seekers use multiple job portals, AI assistants, resumes, spreadsheets and communication platforms.
 
 The problem is that these tools rarely share the same information.
 
-Mission Hired brings your career information into a centralized workspace that compatible AI assistants can access with your permission.
+LetMeApply AI brings your career information into a centralized workspace that compatible AI assistants can access with your permission.
 
 It is designed to become the persistent memory of your job search.
 
@@ -63,7 +63,7 @@ Searching for a job should not become another full-time job.
 <table>
 <tr>
 <th>Everyday Job Search Problems</th>
-<th>How Mission Hired Helps</th>
+<th>How LetMeApply AI Helps</th>
 </tr>
 <tr>
 <td>Forgetting where you applied</td>
@@ -101,7 +101,7 @@ Searching for a job should not become another full-time job.
 
 ---
 
-## Why Mission Hired?
+## Why LetMeApply AI?
 
 <table>
 <tr>
@@ -173,23 +173,23 @@ Then uncomment the following image blocks.
 
 ### Intelligent Career Dashboard
 
-<img src="assets/screenshots/dashboard.webp" width="100%" alt="Mission Hired AI job application tracking dashboard with career analytics">
+<img src="assets/screenshots/dashboard.webp" width="100%" alt="LetMeApply AI AI job application tracking dashboard with career analytics">
 
 ### Job Application Management
 
-<img src="assets/screenshots/applications.webp" width="100%" alt="Mission Hired job application management and status tracking interface">
+<img src="assets/screenshots/applications.webp" width="100%" alt="LetMeApply AI job application management and status tracking interface">
 
 ### AI Assistant Connections
 
-<img src="assets/screenshots/ai-connections.webp" width="100%" alt="Mission Hired MCP integration with Codex and Claude AI assistants">
+<img src="assets/screenshots/ai-connections.webp" width="100%" alt="LetMeApply AI MCP integration with Codex and Claude AI assistants">
 
 </div>
 -->
 
 <div align="center">
 
-<a href="https://mission-hired-saas.vercel.app/">
-<img src="https://img.shields.io/badge/EXPLORE_THE_LIVE_APPLICATION-4F46E5?style=for-the-badge&logo=vercel&logoColor=white" alt="Explore Mission Hired Live Application">
+<a href="https://letmeapply-ai.vercel.app/">
+<img src="https://img.shields.io/badge/EXPLORE_THE_LIVE_APPLICATION-4F46E5?style=for-the-badge&logo=vercel&logoColor=white" alt="Explore LetMeApply AI Live Application">
 </a>
 
 </div>
@@ -227,7 +227,7 @@ flowchart TD
     D --> E[Research Relevant Jobs]
     E --> F[Review Opportunities]
     F --> G[Apply with Your Approval]
-    G --> H[Record Application in Mission Hired]
+    G --> H[Record Application in LetMeApply AI]
     H --> I[Track Status and Follow-ups]
     I --> J[Manage Interviews]
     J --> K[Continue Your Career Journey]
@@ -237,7 +237,7 @@ flowchart TD
 
 **Step 1 — Create your workspace**
 
-Visit [Mission Hired](https://mission-hired-saas.vercel.app/) and create your personal account.
+Visit [LetMeApply AI](https://letmeapply-ai.vercel.app/) and create your personal account.
 
 **Step 2 — Complete your career profile**
 
@@ -271,7 +271,7 @@ Your connected assistant can interact with your workspace according to the permi
 
 </div>
 
-Mission Hired uses **Model Context Protocol (MCP)** to connect compatible AI assistants with your career workspace.
+LetMeApply AI uses **Model Context Protocol (MCP)** to connect compatible AI assistants with your career workspace.
 
 Instead of treating every AI conversation as a completely new job search, authorized assistants can retrieve existing career information and update application records.
 
@@ -279,7 +279,7 @@ Instead of treating every AI conversation as a completely new job search, author
 
 ```mermaid
 flowchart TD
-    U[Job Seeker] --> M[Mission Hired Workspace]
+    U[Job Seeker] --> M[LetMeApply AI Workspace]
     U --> A[AI Assistant]
     A --> O[OAuth Authorization]
     O --> P[MCP Server]
@@ -293,7 +293,7 @@ flowchart TD
 ### MCP Server URL
 
 ```text
-https://mission-hired-saas.vercel.app/mcp
+https://letmeapply-ai.vercel.app/mcp
 ```
 
 **No separate AI API key is required for the documented connection workflow.**
@@ -307,18 +307,18 @@ Your AI client may have its own account or subscription requirements.
 
 Open Codex and navigate to **Settings → MCP Servers**.
 
-Add the Mission Hired MCP server URL and complete the authorization process.
+Add the LetMeApply AI MCP server URL and complete the authorization process.
 
 Alternatively, use the Codex CLI:
 
 ```bash
-codex mcp add mission-hired --url https://mission-hired-saas.vercel.app/mcp
+codex mcp add letmeapply-ai --url https://letmeapply-ai.vercel.app/mcp
 ```
 
 If authentication is required:
 
 ```bash
-codex mcp login mission-hired
+codex mcp login letmeapply-ai
 ```
 
 Approve the requested permissions and ask Codex to list your tracked jobs.
@@ -335,7 +335,7 @@ Approve the requested permissions and ask Codex to list your tracked jobs.
 1. Open Claude.
 2. Navigate to Settings → Connectors.
 3. Add a custom connector.
-4. Paste the Mission Hired MCP server URL.
+4. Paste the LetMeApply AI MCP server URL.
 5. Complete the authorization process.
 6. Approve the required permissions.
 
@@ -386,7 +386,7 @@ After connecting a compatible AI assistant, try prompts such as:
 
 <br>
 
-> Save this job opportunity to my Mission Hired workspace.
+> Save this job opportunity to my LetMeApply AI workspace.
 
 > Update this application's status to Applied and record the relevant details.
 
@@ -418,7 +418,7 @@ After connecting a compatible AI assistant, try prompts such as:
 
 ---
 
-## Who Should Use Mission Hired?
+## Who Should Use LetMeApply AI?
 
 | Audience | Benefits |
 | :--- | :--- |
@@ -433,13 +433,13 @@ After connecting a compatible AI assistant, try prompts such as:
 
 ---
 
-## What Makes Mission Hired Different?
+## What Makes LetMeApply AI Different?
 
-Mission Hired is designed around a simple principle:
+LetMeApply AI is designed around a simple principle:
 
 **Your career data should belong to your workspace, not to a single AI conversation.**
 
-| Capability | Manual Spreadsheet | Mission Hired |
+| Capability | Manual Spreadsheet | LetMeApply AI |
 | :--- | :---: | :---: |
 | Centralized application records | Yes | Yes |
 | Visual dashboard | Manual setup | Yes |
@@ -455,7 +455,7 @@ Mission Hired is designed around a simple principle:
 
 ## Security & Privacy
 
-Mission Hired is designed with user-controlled access in mind.
+LetMeApply AI is designed with user-controlled access in mind.
 
 - OAuth-based authorization.
 - PKCE-supported connection workflow.
@@ -473,7 +473,7 @@ Changing an account password revokes existing AI connections.
 
 ### Current Pilot Limitations
 
-Mission Hired is currently a pilot product.
+LetMeApply AI is currently a pilot product.
 
 Email-based account recovery is not yet available. Save your account credentials in a trusted password manager.
 
@@ -525,8 +525,8 @@ Additional production safeguards, account deletion workflows, storage quotas, pr
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/engrshuvodas/mission-hired-saas.git
-cd mission-hired-saas
+git clone https://github.com/engrshuvodas/LetMeApply-ai.git
+cd LetMeApply-ai
 ```
 
 ### Install Dependencies
@@ -578,7 +578,7 @@ Never commit credentials, secrets or personal user documents to GitHub.
 ## Project Structure
 
 ```text
-mission-hired-saas/
+LetMeApply-ai/
 │
 ├── api/
 ├── src/
@@ -605,7 +605,7 @@ mission-hired-saas/
 
 ## Product Roadmap
 
-The long-term goal is to develop Mission Hired into a complete AI-assisted job search and career management platform.
+The long-term goal is to develop LetMeApply AI into a complete AI-assisted job search and career management platform.
 
 ### Current Foundation
 
@@ -642,20 +642,20 @@ Roadmap items represent planned or proposed improvements, not currently availabl
 ## Frequently Asked Questions
 
 <details>
-<summary><b>Is Mission Hired a job portal?</b></summary>
+<summary><b>Is LetMeApply AI a job portal?</b></summary>
 
 <br>
 
-No. Mission Hired is a career workspace for organizing job opportunities, application records and AI-assisted job search activities.
+No. LetMeApply AI is a career workspace for organizing job opportunities, application records and AI-assisted job search activities.
 
 </details>
 
 <details>
-<summary><b>Does Mission Hired automatically apply for jobs?</b></summary>
+<summary><b>Does LetMeApply AI automatically apply for jobs?</b></summary>
 
 <br>
 
-Mission Hired provides application management and AI integration tools. External application submission requires a compatible AI assistant with browser capabilities and appropriate user approval.
+LetMeApply AI provides application management and AI integration tools. External application submission requires a compatible AI assistant with browser capabilities and appropriate user approval.
 
 </details>
 
@@ -664,7 +664,7 @@ Mission Hired provides application management and AI integration tools. External
 
 <br>
 
-Mission Hired supports authorized AI connections. Codex and Claude are currently documented integrations.
+LetMeApply AI supports authorized AI connections. Codex and Claude are currently documented integrations.
 
 </details>
 
@@ -694,7 +694,7 @@ Yes. You can approve available permissions and revoke connected clients through 
 
 ### Finding a job should not feel like managing another full-time job.
 
-Mission Hired aims to reduce the administrative burden of job searching by connecting career information, application management and AI assistants.
+LetMeApply AI aims to reduce the administrative burden of job searching by connecting career information, application management and AI assistants.
 
 **Less repetitive work. More meaningful opportunities.**
 
@@ -704,16 +704,16 @@ Mission Hired aims to reduce the administrative burden of job searching by conne
 
 ## Feedback & Support
 
-Mission Hired is under active development.
+LetMeApply AI is under active development.
 
 Feedback from job seekers, developers and AI enthusiasts is welcome.
 
-- [Report a Bug](https://github.com/engrshuvodas/mission-hired-saas/issues/new)
-- [Request a Feature](https://github.com/engrshuvodas/mission-hired-saas/issues)
-- [Explore the Repository](https://github.com/engrshuvodas/mission-hired-saas)
+- [Report a Bug](https://github.com/engrshuvodas/LetMeApply-ai/issues/new)
+- [Request a Feature](https://github.com/engrshuvodas/LetMeApply-ai/issues)
+- [Explore the Repository](https://github.com/engrshuvodas/LetMeApply-ai)
 - [Contact the Developer](mailto:engrshuvoda@gmail.com)
 
-If you find Mission Hired useful, consider starring the repository.
+If you find LetMeApply AI useful, consider starring the repository.
 
 ---
 
@@ -722,7 +722,7 @@ If you find Mission Hired useful, consider starring the repository.
 <div align="center">
 
 <a href="https://github.com/engrshuvodas">
-<img src="https://github.com/engrshuvodas.png?size=200" width="110" alt="Engr. Shuvo Das - Developer of Mission Hired">
+<img src="https://github.com/engrshuvodas.png?size=200" width="110" alt="Engr. Shuvo Das - Developer of LetMeApply AI">
 </a>
 
 ### Engr. Shuvo Das
@@ -792,8 +792,8 @@ Fiverr Freelancer
 
 **Your next opportunity deserves a smarter workspace.**
 
-<a href="https://mission-hired-saas.vercel.app/">
-<img src="https://img.shields.io/badge/GET_STARTED_WITH_MISSION_HIRED-4F46E5?style=for-the-badge&logo=vercel&logoColor=white" alt="Get Started with Mission Hired">
+<a href="https://letmeapply-ai.vercel.app/">
+<img src="https://img.shields.io/badge/GET_STARTED_WITH_LETMEAPPLY_AI-4F46E5?style=for-the-badge&logo=vercel&logoColor=white" alt="Get Started with LetMeApply AI">
 </a>
 
 <br><br>
@@ -802,6 +802,6 @@ Fiverr Freelancer
 
 Made with care by [Engr. Shuvo Das](https://engr-shuvo-portfolio.vercel.app/)
 
-Copyright © 2026 Mission Hired
+Copyright © 2026 LetMeApply AI
 
 </div>
