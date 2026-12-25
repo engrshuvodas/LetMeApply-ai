@@ -29,11 +29,11 @@ Connect Codex or Claude through MCP to reduce repetitive work, manage applicatio
 
 **Built for job seekers. Designed for the AI era.**
 
-<a href="https://github.com/engrshuvodas/LetMeApply-ai/blob/main/marketing-video/LetMeApply-AI-Promo-small.mp4">
+<a href="https://letmeapply-ai.vercel.app/promo.mp4">
   <img src="marketing-video/preview.webp" width="800" alt="LetMeApply AI product video: tracking applications, follow-ups and AI assistant updates, shown with demo data">
 </a>
 
-**[▶ Watch the full video with sound (1:23)](https://github.com/engrshuvodas/LetMeApply-ai/blob/main/marketing-video/LetMeApply-AI-Promo-small.mp4)**
+**[▶ Watch the full video with sound (1:23)](https://letmeapply-ai.vercel.app/promo.mp4)**
 
 [Overview](#overview) ·
 [Features](#key-features) ·
