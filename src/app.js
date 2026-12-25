@@ -733,6 +733,11 @@ const labels = {
   email: 'Email',
   phone: 'Phone / WhatsApp',
   city: 'Current city',
+  gender: 'Gender',
+  nationality: 'Nationality',
+  visa: 'Visa type',
+  authorized: 'Authorised to work where you live?',
+  sponsorship: 'Need visa sponsorship?',
   education: 'Education',
   experience: 'Experience',
   skills: 'Skills · comma-separated',
@@ -746,6 +751,7 @@ const labels = {
   portfolio: 'Portfolio',
   linkedin: 'LinkedIn',
   github: 'GitHub',
+  x: 'X (Twitter)',
   answers: 'Reusable application answers',
 }
 const opts = (values, value) =>
@@ -929,11 +935,21 @@ const profileFields = (p) =>
           ? 'area'
           : ['night', 'relocate'].includes(k)
             ? ['Yes', 'No', 'Discuss']
-            : k === 'email'
-              ? 'email'
-              : ['portfolio', 'linkedin', 'github'].includes(k)
-                ? 'url'
-                : 'text',
+            : ['authorized', 'sponsorship'].includes(k)
+              ? [['', 'Not set'], 'Yes', 'No']
+              : k === 'gender'
+                ? [
+                    ['', 'Not set'],
+                    'Male',
+                    'Female',
+                    'Non-binary',
+                    'Prefer not to say',
+                  ]
+                : k === 'email'
+                  ? 'email'
+                  : ['portfolio', 'linkedin', 'github', 'x'].includes(k)
+                    ? 'url'
+                    : 'text',
         k === 'name',
       ),
     )

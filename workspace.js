@@ -50,6 +50,10 @@ export function duplicate(jobs, entry) {
         (canonical(entry.url) && canonical(entry.url) === canonical(j.url))),
   )
 }
+export const profileKeys =
+  'name email phone city gender nationality visa authorized sponsorship education experience skills roles locations salary expected notice relocate night portfolio linkedin github x answers'.split(
+    ' ',
+  )
 export function match(profile, job) {
   const tags = (s) => [
     ...new Set(

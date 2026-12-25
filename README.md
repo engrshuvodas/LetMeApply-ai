@@ -199,7 +199,7 @@ Visualize your job search activity and identify applications that require attent
 | **Interview Management** | Organize interview-related information. |
 | **Career Analytics** | Understand your application activity through visual reports. |
 | **Skill Match** | Explore the relationship between your skills and career opportunities. |
-| **Career Profile** | Maintain reusable professional information. |
+| **Career Profile** | Maintain reusable professional information, including nationality, visa and work authorization answers. |
 | **Document Management** | Store your resume and career documents. |
 | **AI Connections** | Connect compatible AI assistants using MCP. |
 | **AI-Written Documents** | Let your connected assistant save cover letters and tailored resumes to a job. |

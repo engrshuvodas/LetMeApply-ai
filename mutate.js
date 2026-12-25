@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { statuses, recordChange, indiaTime } from './status.js'
-import { duplicate, plus } from './workspace.js'
+import { duplicate, plus, profileKeys } from './workspace.js'
 
 export class Invalid extends Error {}
 const check = (value, msg = 'Invalid input.') => {
@@ -73,9 +73,10 @@ export function mutate(
     w.theme = v.theme
     note = 'Changed dashboard theme to ' + v.theme
   } else if (kind === 'profile') {
-    const p = pick(v, Object.keys(w.profile))
+    // A tab opened before a field existed does not send it, so keep what is saved.
+    const p = pick({ ...w.profile, ...v }, profileKeys)
     check(safeTitle(p.name), 'Enter a name.')
-    for (const k of ['github', 'linkedin', 'portfolio'])
+    for (const k of ['github', 'linkedin', 'portfolio', 'x'])
       check(!p[k] || address(p[k]), 'Check your profile URLs.')
     w.profile = p
     note = 'Updated application profile'

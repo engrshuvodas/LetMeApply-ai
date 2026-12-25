@@ -64,7 +64,7 @@ export async function mcp(req, res) {
     note = z.string().trim().min(1).max(5000)
   tool(
     'get_profile',
-    'Read the signed-in job seeker’s profile and preferences.',
+    'Read the signed-in job seeker’s profile, preferences and work authorization. A blank field is unknown: ask the user, never guess.',
     {},
     () => result(a.current().workspace.profile),
   )

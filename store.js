@@ -8,6 +8,7 @@ import {
 import { data } from './data.js'
 import { track, actionName, summary } from './usage.js'
 import { mutate, Invalid } from './mutate.js'
+import { profileKeys } from './workspace.js'
 import { indiaDay, changeStatus, statuses, indiaTime } from './status.js'
 
 export const origin = process.env.VERCEL
@@ -83,11 +84,7 @@ export async function save(path, value, etag) {
   }
 }
 export function newUser(username, password) {
-  const profile = Object.fromEntries(
-    'name email phone city education experience skills roles locations salary expected notice relocate night portfolio linkedin github answers'
-      .split(' ')
-      .map((k) => [k, '']),
-  )
+  const profile = Object.fromEntries(profileKeys.map((k) => [k, '']))
   profile.name = username
   return {
     username,
