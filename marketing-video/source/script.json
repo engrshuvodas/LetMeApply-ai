@@ -1,0 +1,17 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "rate": "+4%",
+  "scenes": [
+    { "id": "hook", "gap": 0.35, "text": "You applied to fifty jobs. Quick question. Where did you apply? Who replied? And who is still waiting for your follow-up?" },
+    { "id": "problem", "gap": 0.4, "text": "Your job search is scattered everywhere. Job portals. Spreadsheets. Emails. And every new AI chat forgets who you are, so you explain yourself, again and again." },
+    { "id": "intro", "gap": 0.5, "text": "Meet Let Me Apply AI. One workspace that remembers your entire job search." },
+    { "id": "who", "gap": 0.4, "text": "It's made for students, freshers, freelancers, and anyone applying to more jobs than they can remember." },
+    { "id": "add", "gap": 0.45, "text": "Here's how it works. Found a job? Add it in seconds. Save the role, the link, and where you found it. And if you already tracked that job, it warns you before you apply twice." },
+    { "id": "dashboard", "gap": 0.4, "text": "Your dashboard shows everything in one place. Every application, every status, every next step." },
+    { "id": "kanban", "gap": 0.4, "text": "Got an interview? Just drag the card, and your pipeline is up to date." },
+    { "id": "follow", "gap": 0.4, "text": "It even tells you who to follow up with today, so no opportunity goes cold." },
+    { "id": "ai", "gap": 0.5, "text": "Now, the best part. Connect Claude or Codex, and your AI assistant can work with your real job history. Ask it to log a new application, and it appears in your tracker. You choose the permissions, and you can disconnect anytime." },
+    { "id": "recap", "gap": 0.4, "text": "No more messy spreadsheets. No more duplicate applications. No more missed follow-ups." },
+    { "id": "cta", "gap": 1.8, "text": "Let Me Apply AI. Find opportunities. Apply smarter. Remember every application. Create your account today." }
+  ]
+}

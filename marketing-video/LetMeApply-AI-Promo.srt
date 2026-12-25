@@ -1,0 +1,223 @@
+1
+00:00:00,440 --> 00:00:02,277
+You applied to fifty jobs.
+
+2
+00:00:02,277 --> 00:00:03,335
+Quick question.
+
+3
+00:00:03,335 --> 00:00:04,525
+Where did you apply?
+
+4
+00:00:04,525 --> 00:00:05,642
+Who replied?
+
+5
+00:00:05,642 --> 00:00:06,267
+And who is still
+
+6
+00:00:06,267 --> 00:00:07,759
+waiting for your follow-up?
+
+7
+00:00:07,799 --> 00:00:08,604
+Your job search
+
+8
+00:00:08,604 --> 00:00:10,009
+is scattered everywhere.
+
+9
+00:00:10,009 --> 00:00:11,235
+Job portals.
+
+10
+00:00:11,235 --> 00:00:12,389
+Spreadsheets.
+
+11
+00:00:12,389 --> 00:00:13,398
+Emails.
+
+12
+00:00:13,398 --> 00:00:14,588
+And every new AI chat
+
+13
+00:00:14,588 --> 00:00:15,778
+forgets who you are,
+
+14
+00:00:15,778 --> 00:00:18,664
+so you explain yourself, again and again.
+
+15
+00:00:18,754 --> 00:00:20,411
+Meet LetMeApply AI.
+
+16
+00:00:20,411 --> 00:00:21,853
+One workspace that remembers
+
+17
+00:00:21,853 --> 00:00:23,633
+your entire job search.
+
+18
+00:00:23,823 --> 00:00:25,121
+It's made for students,
+
+19
+00:00:25,121 --> 00:00:26,816
+freshers, freelancers,
+
+20
+00:00:26,816 --> 00:00:28,463
+and anyone applying to more jobs
+
+21
+00:00:28,463 --> 00:00:29,678
+than they can remember.
+
+22
+00:00:29,768 --> 00:00:31,064
+Here's how it works.
+
+23
+00:00:31,064 --> 00:00:32,122
+Found a job?
+
+24
+00:00:32,122 --> 00:00:33,468
+Add it in seconds.
+
+25
+00:00:33,468 --> 00:00:35,114
+Save the role, the link,
+
+26
+00:00:35,114 --> 00:00:36,244
+and where you found it.
+
+27
+00:00:36,244 --> 00:00:37,218
+And if you already tracked
+
+28
+00:00:37,218 --> 00:00:37,987
+that job,
+
+29
+00:00:37,987 --> 00:00:40,212
+it warns you before you apply twice.
+
+30
+00:00:40,352 --> 00:00:41,890
+Your dashboard shows everything
+
+31
+00:00:41,890 --> 00:00:42,970
+in one place.
+
+32
+00:00:42,970 --> 00:00:45,398
+Every application, every status,
+
+33
+00:00:45,398 --> 00:00:46,565
+every next step.
+
+34
+00:00:46,655 --> 00:00:47,699
+Got an interview?
+
+35
+00:00:47,699 --> 00:00:48,889
+Just drag the card,
+
+36
+00:00:48,889 --> 00:00:50,801
+and your pipeline is up to date.
+
+37
+00:00:50,891 --> 00:00:51,733
+It even tells you who
+
+38
+00:00:51,733 --> 00:00:53,115
+to follow up with today,
+
+39
+00:00:53,115 --> 00:00:55,039
+so no opportunity goes cold.
+
+40
+00:00:55,129 --> 00:00:56,738
+Now, the best part.
+
+41
+00:00:56,738 --> 00:00:58,337
+Connect Claude or Codex,
+
+42
+00:00:58,337 --> 00:00:59,791
+and your AI assistant can work
+
+43
+00:00:59,791 --> 00:01:01,389
+with your real job history.
+
+44
+00:01:01,389 --> 00:01:02,171
+Ask it to log
+
+45
+00:01:02,171 --> 00:01:03,457
+a new application,
+
+46
+00:01:03,457 --> 00:01:04,995
+and it appears in your tracker.
+
+47
+00:01:04,995 --> 00:01:06,341
+You choose the permissions,
+
+48
+00:01:06,341 --> 00:01:08,218
+and you can disconnect anytime.
+
+49
+00:01:08,408 --> 00:01:10,173
+No more messy spreadsheets.
+
+50
+00:01:10,173 --> 00:01:12,216
+No more duplicate applications.
+
+51
+00:01:12,216 --> 00:01:13,984
+No more missed follow-ups.
+
+52
+00:01:14,074 --> 00:01:15,514
+LetMeApply AI.
+
+53
+00:01:15,514 --> 00:01:17,005
+Find opportunities.
+
+54
+00:01:17,005 --> 00:01:18,195
+Apply smarter.
+
+55
+00:01:18,195 --> 00:01:19,925
+Remember every application.
+
+56
+00:01:19,925 --> 00:01:21,393
+Create your account today.

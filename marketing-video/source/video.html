@@ -1,0 +1,225 @@
+<!doctype html><meta charset="utf-8"><title>LetMeApply AI promo</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-wght-normal.woff2);font-weight:200 800}
+:root{--sand:#ffd78a;--gold:#fbdf5c;--mint:#c8f0a4;--rose:#ff9d8a;--ink:#fffafa;--muted:#cfc6cf}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#211d25;color:var(--ink);font-family:Inter}
+#bg,#bg i,.scene,#flash{position:absolute;inset:0}
+#bg i{inset:auto}
+#bg .a{width:1700px;height:1500px;background:radial-gradient(closest-side,#96543f,#96543f88 40%,#96543f00)}#bg .b{width:1500px;height:1400px;background:radial-gradient(closest-side,#574c78,#574c7888 40%,#574c7800)}#bg .c{width:1300px;height:1100px;background:radial-gradient(closest-side,#66532f,#66532f77 40%,#66532f00)}
+#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#0000 35%,#16121acc 100%)}
+.scene{display:none}
+.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+.huge{font-family:Manrope;font-weight:800;letter-spacing:-.04em;line-height:1.05}
+b.k{color:var(--gold);font-weight:inherit}b.m{color:var(--mint);font-weight:inherit}b.r{color:var(--rose);font-weight:inherit}
+.glass{background:linear-gradient(145deg,#ffffff24,#ffffff0d);border:1px solid #ffffff2e;box-shadow:inset 0 1px #ffffff47,0 24px 60px #0007;border-radius:28px}
+.tile{position:absolute;display:flex;align-items:center;gap:20px;padding:22px 30px;font-size:30px;font-weight:600;white-space:nowrap}
+.tile s{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font:800 25px Manrope;text-decoration:none}
+/* app window */
+#win{position:absolute;left:240px;top:42px;width:1440px;height:852px;border-radius:24px;overflow:hidden;background:#2b272e;box-shadow:0 0 0 1px #ffffff38,0 50px 120px #000b}
+#bar{height:42px;display:flex;align-items:center;gap:10px;padding:0 20px;background:#39333d;font-size:16px;color:var(--muted)}
+#bar i{width:13px;height:13px;border-radius:50%}#bar span{margin:auto;padding:4px 90px;border-radius:9px;background:#0003}#bar em{font-style:normal;font-size:13px;padding:3px 11px;border-radius:9px;background:#ffd78a26;color:var(--sand)}
+#view{position:relative;height:810px;overflow:hidden}
+#cam{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0}
+#cam img{position:absolute;left:0;top:0;width:1440px;height:810px}
+#ring{position:absolute;border:3px solid var(--gold);border-radius:18px;box-shadow:0 0 0 2000px #120e1680,0 0 34px #fbdf5c99}
+#drag{position:absolute!important;border-radius:14px;box-shadow:0 26px 50px #000a,0 0 0 2px var(--gold)}
+#cur{position:absolute;width:34px;height:34px;transform-origin:3px 3px;filter:drop-shadow(0 3px 5px #0009)}
+#click{position:absolute;width:60px;height:60px;margin:-30px;border-radius:50%;border:4px solid var(--gold)}
+#call{position:absolute;left:50%;padding:20px 44px;border-radius:26px;background:var(--gold);color:#262027;font:800 78px/1.05 Manrope;letter-spacing:-.035em;white-space:nowrap;box-shadow:0 26px 70px #000b}
+/* assistant */
+#chat{position:absolute;left:60px;top:120px;width:560px;height:700px;padding:30px;display:flex;flex-direction:column;gap:20px;font-size:26px;line-height:1.4}
+#chat h4{font:700 25px Manrope;display:flex;gap:14px;align-items:center;padding-bottom:18px;border-bottom:1px solid #fff2}
+#chat h4 i{width:16px;height:16px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint)}
+.msg{padding:18px 22px;border-radius:22px}.me{align-self:flex-end;margin-left:50px;background:#fff;color:#282434;border-bottom-right-radius:6px}.bot{align-self:flex-start;background:#ffffff1c;border-bottom-left-radius:6px}
+.toolcall{font:600 21px Consolas,monospace;padding:16px 20px;border-radius:16px;background:#0004;border:1px solid #c8f0a455;color:var(--mint)}
+/* captions */
+#cap{position:absolute;left:0;right:0;bottom:46px;display:flex;justify-content:center}
+#cap div{display:flex;gap:4px;padding:13px 24px;border-radius:22px;background:#17131be6;box-shadow:0 12px 40px #0009;font:700 52px/1.25 Manrope;letter-spacing:-.015em}
+#cap span{padding:1px 9px;border-radius:12px;color:#fff}#cap span.on{background:var(--gold);color:#241e26}#cap span.next{color:#ffffff8c}
+#prog{position:absolute;left:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--rose),var(--gold))}
+#mark{position:absolute;left:48px;top:36px;display:flex;align-items:center;gap:12px;font:700 24px Manrope;opacity:.85}
+.logo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.line{position:relative;display:inline-block}.line u{position:absolute;left:-14px;top:54%;height:13px;border-radius:9px;background:var(--rose)}
+.btn{display:inline-block;padding:28px 60px;border-radius:60px;background:#fff;color:#282434;font:800 44px Manrope}
+</style>
+<div id="bg"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+<div class="scene" id="hook"></div><div class="scene" id="problem"></div><div class="scene" id="intro"></div><div class="scene" id="who"></div>
+<div class="scene" id="demo" style="perspective:2200px"><div id="chat" class="glass"></div>
+ <div id="win"><div id="bar"><i style="background:#ff7a6b"></i><i style="background:#fbdf5c"></i><i style="background:#a8e08a"></i><span>letmeapply-ai.vercel.app</span><em>Demo data</em></div>
+ <div id="view"><div id="cam"><img id="shot"><div id="ring"></div><img id="drag"><div id="click"></div><svg id="cur" viewBox="0 0 24 24"><path d="M3 2l17 9.5-7.6 1.9L8.600 21z" fill="#fff" stroke="#1b171d" stroke-width="1.6" stroke-linejoin="round"/></svg></div></div></div>
+ <div id="call"></div><div class="mid huge" id="best"></div></div>
+<div class="scene" id="recap"></div><div class="scene" id="cta"></div>
+<div id="mark"></div><div id="cap"></div><div id="prog"></div>
+<script type="module">
+const $ = (s) => document.querySelector(s)
+const { total, scenes } = await (await fetch('../build/timing.json')).json()
+const R = await (await fetch('../build/shots/rects.json')).json()
+await Promise.all(['800 50px Manrope', '600 30px Inter'].map((f) => document.fonts.load(f)))
+const S = Object.fromEntries(scenes.map((s) => [s.id, s]))
+// Time of the nth time a word is spoken in a scene, so pictures follow the voice.
+const at = (id, word, n = 0) => { const w = S[id].words.filter((x) => x[0].toLowerCase().replace(/[^a-z-]/g, '') === word)[n]; if (!w) throw Error(id + ' ' + word); return w[1] }
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, p) => a + (b - a) * p
+const P = (t, a, d = .5) => clamp((t - a) / d)
+const out = (x) => 1 - (1 - x) ** 4, io = (x) => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2
+const back = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2
+const set = (e, o, tf) => { e.style.opacity = o; if (tf !== undefined) e.style.transform = tf }
+const logo = (n) => `<svg class="logo" width="${n}" height="${n}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path class="needle" style="transform-origin:12px 12px" d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg>`
+$('#mark').innerHTML = logo(34) + 'LetMeApply AI'
+const tile = (name, sub, color, n = name.split(' ').map((x) => x[0]).join('').slice(0, 2)) => `<div class="tile glass"><s style="background:${color}33;color:${color}">${n}</s><span>${name}<br><small style="color:var(--muted);font-weight:500;font-size:22px">${sub}</small></span></div>`
+const colors = ['#ff9d8a', '#fbdf5c', '#c8f0a4', '#a6d6ff', '#e8b9ff']
+
+/* 1 hook */
+const firms = ['Northwind Labs', 'Orbit Analytics', 'Lumen Works', 'Harbor Digital', 'Cedar Systems', 'Pinegrove Apps', 'Maple Cloud', 'Quartz Studio', 'Bluepeak Software', 'Silverline Tech']
+$('#hook').innerHTML = firms.map((f, n) => tile(f, 'Applied', colors[n % 5])).join('') + `<div class="mid huge" id="h1" style="font-size:250px"><span id="fifty">0</span><div style="font-size:92px;letter-spacing:-.03em">jobs applied</div></div><div class="mid huge" id="h2" style="font-size:150px">Quick question…</div>` +
+  [['Where', 'did you apply?'], ['Who', 'replied?'], ['Who', 'needs a follow-up?']].map(([a, b]) => `<div class="mid huge q" style="font-size:168px"><b class="k">${a}</b> ${b}</div>`).join('')
+const spots = [[90, 90], [1290, 70], [60, 330], [1450, 300], [130, 600], [1370, 560], [330, 860], [1090, 880], [690, 60], [1480, 800]]
+function hook(t) {
+  const a = at('hook', 'applied'), q0 = at('hook', 'quick'), qs = [at('hook', 'where'), at('hook', 'who'), at('hook', 'who', 1)]
+  document.querySelectorAll('#hook .tile').forEach((e, n) => { const p = back(P(t, .25 + n * .13, .6)), go = io(P(t, q0 - .3, .6)), [x, y] = spots[n]
+    e.style.left = x + 'px'; e.style.top = y + 'px'; set(e, p * (1 - go * .82), `translate(${Math.sin(t * .9 + n) * 10}px,${(1 - p) * 90 + Math.cos(t * .8 + n * 2) * 12}px) scale(${mix(.7, 1, p) * (1 - go * .15)}) rotate(${Math.sin(n * 4) * 5}deg)`) })
+  $('#fifty').textContent = Math.round(50 * out(P(t, .4, 1.35)))
+  const o1 = P(t, q0 - .2, .22); set($('#h1'), P(t, .3, .3) * (1 - o1), `translate(-50%,-50%) scale(${mix(.8, 1, back(P(t, .3, .6))) + o1 * .25})`)
+  const o2 = P(t, qs[0] - .15, .18); set($('#h2'), P(t, q0, .2) * (1 - o2), `translate(-50%,-50%) scale(${mix(.75, 1, back(P(t, q0, .45)))})`)
+  document.querySelectorAll('.q').forEach((e, n) => { const i = P(t, qs[n] - .08, .4), o = n < 2 ? P(t, qs[n + 1] - .2, .2) : 0; set(e, clamp(i * 3) * (1 - o), `translate(-50%,-50%) translateY(${(1 - back(i)) * 120 - o * 90}px) scale(${mix(.85, 1, back(i))})`) })
+}
+/* 2 problem */
+$('#problem').innerHTML = `<div class="mid huge" id="p1" style="font-size:150px">Scattered <b class="r">everywhere</b></div>` + [['Job portals', '12 open tabs', '#a6d6ff', '◎'], ['Spreadsheets', 'jobs_final_v7.xlsx', '#c8f0a4', '▦'], ['Emails', '243 unread', '#ff9d8a', '✉']].map(([a, b, c, i]) => `<div class="tile glass src" style="padding:34px 44px;font-size:46px;width:510px">${`<s style="width:92px;height:92px;font-size:44px;background:${c}33;color:${c}">${i}</s>`}<span>${a}<br><small style="font-size:28px;color:var(--muted);font-weight:500">${b}</small></span></div>`).join('') +
+  [0, 1, 2].map((n) => `<div class="glass ch" style="position:absolute;width:800px;left:${380 + n * 180}px;top:${130 + n * 175}px;padding:26px 32px;font-size:31px;line-height:1.4;background:linear-gradient(145deg,#4b434f,#39323d)"><div style="color:var(--muted);font-size:23px;margin-bottom:12px">✦ New AI chat</div><div class="msg me" style="margin:0">${['Hi! I’m Alex. Here is my resume, my skills and the jobs I applied to…', 'Hi again! I’m Alex. Here is my resume…', 'Hello… I’m Alex. My resume, again…'][n]}</div></div>`).join('') + `<div class="mid huge" id="p2" style="font-size:190px;top:49%;text-shadow:0 12px 60px #000">Again. <b class="r">And again.</b></div>`
+function problem(t) {
+  const a = at('problem', 'scattered'), k = [at('problem', 'job', 1), at('problem', 'spreadsheets'), at('problem', 'emails')], c = at('problem', 'and'), z = at('problem', 'again')
+  const o = io(P(t, k[0] - .25, .5)); set($('#p1'), P(t, a - .9, .3) * (1 - P(t, c - .1, .3)), `translate(-50%,-50%) translateY(${-o * 270}px) scale(${mix(.8, 1, back(P(t, a - .9, .5))) * (1 - o * .25)})`)
+  document.querySelectorAll('.src').forEach((e, n) => { const p = back(P(t, k[n] - .1, .5)), g = P(t, c - .15, .4); e.style.left = 150 + n * 555 + 'px'; e.style.top = '480px'; set(e, clamp(p * 2) * (1 - g), `translateY(${(1 - p) * 160 + Math.sin(t * 1.6 + n * 2) * 9}px) rotate(${(n - 1) * 4 + g * (n - 1) * 30}deg) translateX(${g * (n - 1) * 300}px)`) })
+  const s = [c + .1, at('problem', 'who') + .1, at('problem', 'explain') + .1], dim = P(t, z - .1, .3)
+  document.querySelectorAll('.ch').forEach((e, n) => { const p = back(P(t, s[n], .5)); set(e, clamp(p * 2) * (1 - dim * .72), `translateY(${(1 - p) * 200}px) scale(${mix(.85, 1, p)}) rotate(${(n - 1) * 1.5}deg)`) })
+  set($('#p2'), P(t, z - .05, .15), `translate(-50%,-50%) scale(${mix(1.5, 1, out(P(t, z - .05, .35)))})`)
+  $('#p2 b').style.opacity = P(t, at('problem', 'and', 1), .15)
+}
+/* 3 intro */
+$('#intro').innerHTML = `<div class="mid" style="top:47%"><div id="i1" style="color:var(--gold)">${logo(230)}</div><div class="huge" id="i2" style="font-size:176px;margin-top:22px">LetMeApply <b class="k">AI</b></div><div id="i3" style="font:600 58px Manrope;color:var(--muted);margin-top:26px">One workspace that <b style="color:#fff">remembers</b> your job search</div></div>`
+function intro(t) {
+  const a = S.intro.start, p = back(P(t, a - .05, .8)); set($('#i1'), P(t, a - .05, .25), `scale(${mix(.2, 1, p)})`)
+  $('#i1 .needle').style.transform = `rotate(${mix(-540, 0, out(P(t, a, 1.8))) + Math.sin(t * 3) * 7}deg)`
+  const b = at('intro', 'let') - .05; set($('#i2'), P(t, b, .25), `translateY(${(1 - out(P(t, b, .6))) * 70}px)`); $('#i2').style.letterSpacing = mix(.08, -.04, out(P(t, b, .9))) + 'em'
+  const c = at('intro', 'one') - .05; set($('#i3'), P(t, c, .3), `translateY(${(1 - out(P(t, c, .6))) * 40}px)`)
+}
+/* 4 who */
+const icon = { students: '<path d="M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 2.700 9 2.700 12 0v-5"/>', freshers: '<path d="M12 3l1.900 5.800L20 11l-6.100 2.200L12 19l-1.900-5.800L4 11l6.100-2.200z"/>', freelancers: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>', anyone: '<path d="M4 7h16v13H4zM9 7V4h6v3M4 12h16"/>' }
+$('#who').innerHTML = `<div class="mid huge" id="w0" style="top:23%;font-size:112px">Made for <b class="k">you</b></div>` + [['students', 'Students'], ['freshers', 'Freshers'], ['freelancers', 'Freelancers'], ['anyone', 'Busy job seekers']].map(([k, l], n) => `<div class="glass wc" style="position:absolute;top:400px;left:${120 + n * 430}px;width:390px;height:370px;display:grid;place-items:center;align-content:center;gap:38px;font:700 41px Manrope"><svg class="logo" style="color:${colors[n + 1 - (n > 3)]}" width="130" height="130" viewBox="0 0 24 24">${icon[k]}</svg>${l}</div>`).join('')
+function who(t) {
+  set($('#w0'), P(t, S.who.start - .05, .3), `translate(-50%,-50%) translateY(${(1 - out(P(t, S.who.start, .5))) * 50}px)`)
+  document.querySelectorAll('.wc').forEach((e, n) => { const b = at('who', ['students', 'freshers', 'freelancers', 'anyone'][n]), p = back(P(t, b - .12, .55)), hot = 1 - P(t, b + .55, .4); set(e, clamp(p * 2), `translateY(${(1 - p) * 150}px) scale(${mix(.8, 1, p) + hot * P(t, b, .2) * .05}) rotateY(${(1 - p) * 50}deg)`); e.style.borderColor = hot && t > b - .12 ? '#fbdf5c' : '#ffffff2e' })
+}
+/* 5 demo */
+const box = (x, y, w, h) => ({ x, y, width: w, height: h }), pad = (r, n = 8) => box(r.x - n, r.y - n, r.width + 2 * n, r.height + 2 * n), mid = (r) => [r.x + r.width / 2, r.y + r.height / 2]
+const A = (w, n) => at('add', w, n), D = (w, n) => at('dashboard', w, n), K = (w, n) => at('kanban', w, n), F = (w, n) => at('follow', w, n), I = (w, n) => at('ai', w, n)
+const openAt = A('add') + .15
+const shots = [[0, 'home'], [openAt, 'form-0']]
+const typing = (name, start, end, n) => { for (let k = 1; k <= n; k++) shots.push([mix(start, end, (k - 1) / (n - 1)), `form-${name}-${k}`]) }
+typing('company', openAt + .45, A('save') - .05, 7); typing('role', A('role') - .1, A('role') + .5, 7); typing('url', A('link') - .1, A('link') + .5, 7); typing('source', A('found', 1) - .1, A('found', 1) + .3, 5)
+const saveAt = A('and', 1) - .1, dupAt = A('tracked') + .1
+shots.push([saveAt, 'saved'], [dupAt, 'duplicate'], [S.dashboard.start - .1, 'dash-top'], [S.kanban.start - .1, 'board-0'], [K('drag') - .1, 'board-1'], [K('pipeline'), 'board-2'], [S.follow.start - .1, 'follow'], [S.ai.start - .1, 'connections'], [I('and') - .1, 'apps-0'], [I('appears') - .05, 'apps-1'], [I('you') - .15, 'consent-0'], [I('choose') + .45, 'consent-1'], [I('and', 2) - .05, 'connections'])
+// Camera: time, centre x, centre y, zoom. It glides to each view.
+const home = [720, 405, 1], cams = [[0, ...home], [openAt - .75, 1010, 160, 1.5], [openAt + .25, 1130, 250, 1.95], [saveAt - .05, ...home], [dupAt + .05, 1140, 640, 1.8],
+  [S.dashboard.start - .1, ...home], [D('every') - .3, 640, 260, 1.45], [D('every', 1) - .3, 1010, 240, 1.45], [D('every', 2) - .3, 840, 340, 1.24], [S.kanban.start - .15, 760, 420, 1.22], [K('pipeline') - .1, 830, 380, 1.4],
+  [S.follow.start - .1, ...home], [F('who') - .2, 840, 270, 1.24], [S.ai.start - .1, ...home], [I('connect') - .1, 840, 440, 1.32], [I('and') - .1, 900, 330, 1.12], [I('appears') - .1, 840, 300, 1.24], [I('you') - .15, 720, 405, 1.35], [I('and', 2) - .05, 900, 600, 1.45]]
+// Highlight boxes: from, to, area.
+const rings = [[A('role') - .1, A('role') + .55, pad(R.role, 6)], [A('link') - .1, A('link') + .55, pad(R.url, 6)], [A('found', 1) - .1, saveAt - .1, pad(R.source, 6)], [A('warns') - .15, S.dashboard.start - .15, pad(R.problem, 12)],
+  [D('every') - .05, D('every', 1) - .15, box(272, 122, 420, 238)], [D('every', 1) - .05, D('every', 2) - .15, box(1066, 122, 342, 238)], [D('every', 2) - .05, S.kanban.start - .15, box(272, 366, 1136, 72)],
+  [F('who') - .05, S.ai.start - .2, pad(R.due, 5)], [I('claude') - .15, I('and') - .2, box(312, 352, 1056, 184)], [I('appears') + .1, I('you') - .3, pad(R.newJob, 3)], [I('permissions') - .1, I('and', 2) - .15, box(488, 398, 464, 134)], [I('disconnect') - .15, S.recap.start - .1, pad(R.off, 9)]]
+// Cursor: time it arrives, x, y, and whether it clicks.
+const cx = (r, fx = .5) => [r.x + r.width * fx, r.y + r.height * .55]
+const [c0x, c0y] = cx(R.card, .6), [c1x, c1y] = cx(R.cardAfter, .6)
+const curs = [[0, 760, 520], [openAt - .8, 760, 520], [openAt - .08, ...cx(R.add), 1], [openAt + .4, ...cx(R.company, .5), 1], [A('role') - .15, ...cx(R.role, .7), 1], [A('link') - .15, ...cx(R.url, .7), 1], [A('found', 1) - .15, ...cx(R.source, .8), 1], [saveAt, 1140, 560], [dupAt + .7, 1330, 745],
+  [S.dashboard.start, 620, 480], [D('every', 1), 1180, 330], [D('every', 2), 980, 420], [S.kanban.start, 700, 640], [K('drag') - .1, c0x, c0y, 1], [K('and') + .15, c1x, c1y, 1], [S.follow.start, 760, 520], [F('today'), 760, 250], [S.ai.start, 760, 640], [I('codex'), 860, 470], [I('and'), 1100, 560], [I('you') - .1, 700, 620], [I('choose') + .4, ...cx(R.write), 1], [I('permissions') + .6, ...cx(R.allow), 1], [I('disconnect'), ...cx(R.off), 1]]
+const calls = [[A('add') + .5, A('save') - .1, 'Added in <u style="text-decoration-thickness:6px">seconds</u>', 700], [A('warns') - .05, S.dashboard.start - .2, 'No double applying!', 210], [D('everything') - .1, D('every') - .25, 'Everything. One place.', 380], [K('up') - .15, S.follow.start - .15, 'Pipeline updated ✓', 700], [F('so') - .05, S.ai.start - .2, 'Never miss a follow-up', 620], [I('choose') - .1, I('and', 2) - .15, 'You’re in control', 730]]
+export const cues = { clicks: curs.filter((c) => c[3]).map((c) => c[0]), pops: calls.map((c) => c[0]), cuts: scenes.slice(1).map((s) => s.start - .1), type: [[openAt + .45, A('save')], [A('role') - .1, A('role') + .5], [A('link') - .1, A('link') + .5], [A('found', 1) - .1, A('found', 1) + .3], [I('ask') + .1, I('application') + .1]], hits: [S.intro.start, I('best') - .1, at('problem', 'again'), S.cta.start] }
+window.cues = cues
+const prompt = 'I just applied to Brightside AI for AI Engineer Intern. Log it for me.'
+$('#chat').innerHTML = `<h4><i></i>Your AI assistant</h4><div class="msg me"></div><div class="toolcall">⚙ add_application<br>&nbsp;&nbsp;Brightside AI <span style="color:#fff">· Applied</span></div><div class="msg bot">Done. <b>Brightside AI</b> is in your tracker.</div>`
+$('#best').innerHTML = 'Now, the <b class="k">best part</b>'; $('#best').style.fontSize = '180px'
+const last = (list, t) => { let r = list[0]; for (const x of list) if (x[0] <= t) r = x; return r }
+shots.sort((a, b) => a[0] - b[0])
+let shown = ''
+async function show(img, name) { if (img.dataset.n === name) return; img.dataset.n = name; img.src = `../build/shots/${name}.jpg`; await img.decode() }
+async function demo(t) {
+  const win = $('#win'), a = S.add.start, enter = out(P(t, a - .15, .9))
+  await show($('#shot'), last(shots, t)[1])
+  // split view while the assistant works
+  const split = io(P(t, I('and') - .25, .6)) * (1 - io(P(t, I('you') - .4, .5)))
+  const lift = P(t, S.ai.start - .15, .3) * (1 - io(P(t, I('connect') - .3, .5)))
+  const s = mix(mix(1, .84, split), .9, lift)
+  win.style.transform = `translate(${split * 296}px,${(1 - enter) * 500 + Math.sin(t * .7) * 4}px) rotateX(${(1 - enter) * 28}deg) rotateY(${-split * 5 + Math.sin(t * .5) * .8}deg) scale(${s})`
+  win.style.opacity = clamp(enter * 2) * (1 - lift * .86)
+  // camera
+  let n = 0; while (n + 1 < cams.length && cams[n + 1][0] <= t) n++
+  const from = cams[Math.max(0, n - 1)], to = cams[n], jump = [S.dashboard.start - .1, S.kanban.start - .15, S.follow.start - .1, S.ai.start - .1, I('you') - .15, I('and', 2) - .05].includes(to[0]), e = jump ? 1 : io(P(t, to[0], .8))
+  const z = mix(from[3], to[3], e) * (jump ? mix(1.12, 1, out(P(t, to[0], .7))) : 1) + Math.max(0, t - to[0]) * .008
+  const X = clamp(720 - mix(from[1], to[1], e) * z, 1440 - 1440 * z, 0), Y = clamp(405 - mix(from[2], to[2], e) * z, 810 - 810 * z, 0)
+  $('#cam').style.transform = `translate(${X}px,${Y}px) scale(${z})`
+  $('#shot').style.opacity = jump ? mix(.35, 1, P(t, to[0], .25)) : 1
+  // highlight
+  const r = rings.find((x) => t >= x[0] && t < x[1]), ring = $('#ring')
+  if (r) { const p = out(P(t, r[0], .35)), g = (1 - p) * 40, o = Math.min(p, P(r[1], t, .15)); Object.assign(ring.style, { left: r[2].x - g + 'px', top: r[2].y - g + 'px', width: r[2].width + 2 * g + 'px', height: r[2].height + 2 * g + 'px', opacity: o }) } else ring.style.opacity = 0
+  // cursor
+  let c = 0; while (c + 1 < curs.length && curs[c][0] <= t) c++
+  const b = curs[c], d = curs[Math.max(0, c - 1)], move = io(P(t, Math.max(d[0], b[0] - .75), Math.min(.75, Math.max(.05, b[0] - d[0])))), isLast = t >= curs.at(-1)[0]
+  const x = isLast ? curs.at(-1)[1] : mix(d[1], b[1], move), y = isLast ? curs.at(-1)[2] : mix(d[2], b[2], move)
+  const hit = curs.filter((k) => k[3] && t >= k[0] && t < k[0] + .5).at(-1), hp = hit ? P(t, hit[0], .5) : 1
+  Object.assign($('#cur').style, { left: x + 'px', top: y + 'px', transform: `scale(${1.15 - (hit && hp < .3 ? .25 : 0)})`, opacity: split > .5 || lift > .3 ? 0 : 1 })
+  Object.assign($('#click').style, { left: (hit?.[1] ?? 0) + 'px', top: (hit?.[2] ?? 0) + 'px', opacity: hit ? 1 - hp : 0, transform: `scale(${mix(.2, 1.3, out(hp))})` })
+  // dragged card
+  const k0 = K('drag') - .1, k1 = K('pipeline'), carry = $('#drag'); await show(carry, 'card')
+  if (t >= k0 && t < k1) { const m = io(P(t, K('and') + .15 - .75, .75)), drop = P(t, K('and') + .2, .2), up = Math.min(P(t, k0, .2), 1 - drop); Object.assign(carry.style, { opacity: 1, left: mix(R.card.x, R.cardAfter.x, m) + 'px', top: mix(R.card.y, R.cardAfter.y, m) - up * 8 + 'px', width: R.card.width + 'px', height: R.card.height + 'px', transform: `rotate(${up * 4}deg) scale(${1 + up * .05})` }) } else carry.style.opacity = 0
+  // large highlights
+  const q = calls.find((x) => t >= x[0] && t < x[1]), call = $('#call')
+  if (q) { if (call.dataset.n !== q[2]) { call.dataset.n = q[2]; call.innerHTML = q[2] } const p = back(P(t, q[0], .45)); call.style.top = q[3] + 'px'; set(call, clamp(p * 2) * P(q[1], t, .15), `translateX(-50%) scale(${mix(.6, 1, p)}) rotate(${mix(-5, -1.5, p)}deg)`) } else call.style.opacity = 0
+  set($('#best'), P(t, S.ai.start, .15) * (1 - P(t, I('connect') - .3, .25)), `translate(-50%,-50%) scale(${mix(.7, 1, back(P(t, S.ai.start, .5)))})`)
+  // assistant panel
+  set($('#chat'), clamp(split * 1.6 - .3), `translateX(${(1 - split) * -500}px) rotateY(${split * 5}deg)`)
+  const [, me, tool, bot] = $('#chat').children, len = P(t, I('ask') + .1, I('application') - I('ask')); me.textContent = prompt.slice(0, Math.round(prompt.length * len)) + (len < 1 ? '▍' : ''); set(me, t > I('ask') ? 1 : 0)
+  const tp = back(P(t, I('application') + .25, .4)), bp = back(P(t, I('appears') + .1, .4)); set(tool, clamp(tp), `scale(${mix(.8, 1, tp)})`); set(bot, clamp(bp), `translateY(${(1 - bp) * 30}px)`)
+}
+/* 6 recap */
+$('#recap').innerHTML = `<div class="mid huge" style="font-size:138px;line-height:1.5;text-align:left">${['Messy spreadsheets', 'Duplicate applications', 'Missed follow-ups'].map((x) => `<div class="rl"><b class="r">✕</b>&nbsp; <span class="line">${x}<u></u></span></div>`).join('')}</div>`
+function recap(t) { document.querySelectorAll('.rl').forEach((e, n) => { const b = at('recap', 'no', n), w = at('recap', ['spreadsheets', 'applications', 'follow-ups'][n]), p = back(P(t, b - .1, .45)); set(e, clamp(p * 2), `translateX(${(1 - p) * -220}px)`); const k = io(P(t, w + .1, .4)); e.querySelector('u').style.width = `calc(${k * 100}% + ${k * 28}px)`; e.querySelector('.line').style.color = `rgba(255,250,250,${1 - k * .45})` }) }
+/* 7 end */
+$('#cta').innerHTML = `<div class="mid" style="top:48%"><div id="c0" style="display:flex;gap:34px;align-items:center;justify-content:center"><span style="color:var(--gold)">${logo(130)}</span><span class="huge" style="font-size:140px">LetMeApply <b class="k">AI</b></span></div><div class="huge" style="font-size:84px;margin:66px 0 74px;display:flex;gap:44px;justify-content:center"><span class="cw">Find.</span><span class="cw"><b class="k">Apply smarter.</b></span><span class="cw"><b class="m">Remember.</b></span></div><div id="c1"><span class="btn">Create your account today</span></div><div id="c2" style="font:700 60px Manrope;margin-top:46px;color:var(--sand)">letmeapply-ai.vercel.app</div></div>`
+function cta(t) {
+  const a = S.cta.start; set($('#c0'), P(t, a - .05, .3), `scale(${mix(.7, 1, back(P(t, a - .05, .6)))})`); $('#c0 .needle').style.transform = `rotate(${mix(-360, 0, out(P(t, a, 1.4))) + Math.sin(t * 3) * 7}deg)`
+  document.querySelectorAll('.cw').forEach((e, n) => { const p = back(P(t, at('cta', ['find', 'apply', 'remember'][n], n === 1 ? 1 : 0) - .08, .45)); set(e, clamp(p * 2), `translateY(${(1 - p) * 60}px)`) })
+  const b = at('cta', 'create'), p = back(P(t, b - .1, .5)); set($('#c1'), clamp(p * 2), `scale(${mix(.7, 1, p) + Math.max(0, Math.sin((t - b) * 5)) * .025 * p})`); set($('#c2'), P(t, b + .35, .4), `translateY(${(1 - out(P(t, b + .35, .5))) * 30}px)`)
+}
+/* captions: short groups, the spoken word lit up */
+const groups = []
+for (const s of scenes) {
+  const words = []
+  for (let n = 0; n < s.words.length; n++) { const w = [...s.words[n]]; if (w[0] === 'Let' && s.words[n + 1]?.[0] === 'Me') { w[0] = 'LetMeApply'; w[2] = s.words[n + 2][2]; n += 2 } words.push(w) }
+  // Split each sentence into even groups so no word is left alone.
+  let line = []
+  for (const w of words) { line.push(w); if (!/[.?!]$/.test(w[0])) continue
+    const n = Math.max(Math.ceil(line.length / 6), Math.ceil(line.map((x) => x[0]).join(' ').length / 34))
+    const edge = (k) => { const e = Math.round(k * line.length / n); if (k > 0 && k < n) for (const back of [0, 1, 2]) if (/,$/.test(line[e - 1 - back]?.[0])) return e - back; return e }
+    for (let k = 0; k < n; k++) { const part = line.slice(edge(k), edge(k + 1)); if (part.length) groups.push({ id: s.id, words: part }) }
+    line = [] }
+}
+groups.forEach((g, n) => { g.start = g.words[0][1] - .06; g.end = Math.min(groups[n + 1]?.words[0][1] - .06 || total, g.words.at(-1)[2] + .35) })
+window.groups = groups
+const loud = (t, id) => id === 'hook' || id === 'recap' || (id === 'cta') || (id === 'intro') || (id === 'problem' && t > at('problem', 'again') - .1) || (id === 'ai' && t < I('connect') - .1)
+const plays = { hook, problem, intro, who, recap, cta }, demoIds = ['add', 'dashboard', 'kanban', 'follow', 'ai']
+window.total = total
+window.seek = async (t) => {
+  const now = scenes.findLast((s) => s.start - .12 <= t) || scenes[0], key = demoIds.includes(now.id) ? 'demo' : now.id
+  document.querySelectorAll('.scene').forEach((e) => (e.style.display = e.id === key ? 'block' : 'none'))
+  if (key === 'demo') await demo(t); else plays[key](t)
+  const el = $('#' + key), first = key === 'demo' ? S.add.start : now.start, end = key === 'demo' ? S.recap.start : now.end
+  el.style.opacity = Math.min(first > 1 ? P(t, first - .12, .2) : 1, key === 'cta' ? P(total, t, .7) : clamp((end - .12 - t) / .14 + .001))
+  ;[['.a', 600, -180, 300, 200], ['.b', -500, -450, 260, 240], ['.c', -50, 360, 420, 160]].forEach(([q, x, y, a, b], n) => ($('#bg ' + q).style.transform = `translate(${x + Math.sin(t * .23 + n * 2) * a}px,${y + Math.cos(t * .29 + n) * b}px)`))
+  $('#mark').style.opacity = ['who', 'recap'].includes(key) ? .85 : 0
+  const g = groups.find((x) => t >= x.start && t < x.end), cap = $('#cap')
+  if (g && !loud(t, g.id)) { cap.innerHTML = '<div>' + g.words.map(([w, a, b], n) => `<span class="${t >= a - .03 && t < (g.words[n + 1]?.[1] ?? b + .2) - .03 ? 'on' : t < a ? 'next' : ''}">${w}</span>`).join('') + '</div>'; cap.style.transform = `translateY(${(1 - out(P(t, g.start, .22))) * 16}px)` } else cap.innerHTML = ''
+  $('#prog').style.width = 100 * t / total + '%'
+}
+window.ready = true
+</script>
