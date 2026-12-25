@@ -34,7 +34,7 @@
 .member li{display:flex;justify-content:space-between;gap:12px;padding:6px 6px 6px 0;font-size:12px;border-bottom:1px solid var(--line)}
 .member li time{color:var(--muted);white-space:nowrap;font-size:11px}
 .manage{display:flex;flex-wrap:wrap;gap:10px}
-.manage button,#signup-toggle{padding:9px 18px;border-radius:22px;font-size:12px;font-weight:600}
+.manage button{padding:9px 18px;border-radius:22px;font-size:12px;font-weight:600}
 .manage .plain{border:1px solid var(--line);background:var(--field);color:var(--ink)}
 .manage input{flex:1;min-width:0;max-width:520px;padding:9px 14px;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:22px;background:var(--field);color:var(--ink)}
 .manage-panel{display:grid;gap:10px}
@@ -42,8 +42,22 @@
 .manage-panel strong{overflow-wrap:anywhere}
 .admin-ui .problem{color:#a92c45;font-weight:600}
 .dark .admin-ui .problem{color:#ffb3c0}
-.admin-tools .grow{flex:1;min-width:180px}
-.admin-tools .grow p{margin-top:4px}
+.signups{--state:#1f9d57;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.signups.paused{--state:#d98a00}
+.signups h2{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.signups p{margin-top:6px}
+.signup-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid color-mix(in srgb,var(--state) 55%,transparent);border-radius:20px;background:color-mix(in srgb,var(--state) 18%,transparent);font-size:11px;font-weight:600;line-height:1.4;letter-spacing:0}
+.signup-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--state)}
+#signup-toggle{display:inline-flex;flex:none;align-items:center;gap:12px;min-width:124px;padding:6px 20px 6px 6px;border:1px solid var(--line);border-radius:40px;background:var(--field);color:var(--ink);font-size:14px;font-weight:600;transition:border-color .2s}
+#signup-toggle:hover{border-color:var(--state)}
+#signup-toggle:disabled{opacity:.6}
+.play-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#d98a00;color:#fff;box-shadow:0 4px 14px #0003;transition:background .2s,transform .2s}
+.paused .play-icon{background:#1f9d57}
+#signup-toggle:hover .play-icon{transform:scale(1.06)}
+.play-icon svg{width:22px;height:22px;fill:currentColor}
+.play-icon .play,.paused .play-icon .pause{display:none}
+.paused .play-icon .play{display:inline}
+@media(prefers-reduced-motion:reduce){#signup-toggle,.play-icon{transition:none}}
 #admin-history{list-style:none;margin:12px 0 0;padding:0;max-height:300px;overflow:auto;scrollbar-width:thin}
 #admin-history li{display:flex;justify-content:space-between;gap:12px;padding:9px 6px 9px 0;font-size:12px;border-top:1px solid var(--line)}
 #admin-history b{overflow-wrap:anywhere}

@@ -71,7 +71,7 @@ function paint(box, state) {
    .join(
      '',
    )}</select><button type="button" id="member-refresh">Refresh</button></div><div id="admin-notice" role="status"></div><div id="members"></div>${total > users.length ? `<p>Showing the ${users.length} most recently changed of ${total} users.</p>` : ''}</section>
- <section class="pad"><div class="admin-tools"><div class="grow"><h2>New accounts</h2><p id="signup-state"></p></div><button type="button" id="signup-toggle"></button></div></section>
+ <section class="pad signups" id="signups"><div><h2>New accounts <span class="signup-badge" id="signup-badge"></span></h2><p id="signup-state" role="status"></p></div><button type="button" id="signup-toggle"><span class="play-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="play" d="M8 4.8v14.4L19.5 12z"/></svg></span><span id="signup-label"></span></button></section>
  <section class="pad"><h2>Admin history</h2><ol id="admin-history"></ol></section>`
   const showHistory = () => {
     box.querySelector('#admin-history').innerHTML =
@@ -96,9 +96,18 @@ function paint(box, state) {
   const toggle = box.querySelector('#signup-toggle')
   const showSignups = () => {
     box.querySelector('#signup-state').textContent = state.signups
-      ? 'Open. Anyone can create an account and start right away.'
-      : 'Paused. Existing users can still sign in.'
-    toggle.textContent = state.signups ? 'Pause new accounts' : 'Open new accounts'
+      ? 'Anyone can create an account and start right away.'
+      : 'No new accounts for now. Existing users can still sign in.'
+    box.querySelector('#signups').classList.toggle('paused', !state.signups)
+    box.querySelector('#signup-badge').textContent = state.signups
+      ? 'Open'
+      : 'Paused'
+    box.querySelector('#signup-label').textContent = state.signups
+      ? 'Pause'
+      : 'Start'
+    toggle.ariaLabel = toggle.title = state.signups
+      ? 'Pause new accounts'
+      : 'Start new accounts'
   }
   toggle.onclick = async () => {
     toggle.disabled = true
