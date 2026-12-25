@@ -48,7 +48,12 @@ export function captured(hash) {
         company ||= line(parts[1])
       }
     }
+    const source = line(v.source),
+      from = v.sourceUrl ? new URL(v.sourceUrl) : null
+    if (from && !/^https?:$/.test(from.protocol)) return null
     return {
+      ...(source && { source }),
+      ...(from && { sourceUrl: from.href }),
       url: href,
       role: role || line(v.title),
       company,

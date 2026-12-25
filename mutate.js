@@ -227,7 +227,11 @@ export function mutate(
         'Check company, role and URL. Encode any parentheses or spaces in the URL.',
       )
       check(statuses.includes(j.status))
-      const conflict = duplicate(base.jobs, { ...j, id })
+      const conflict = duplicate(base.jobs, {
+        ...j,
+        id,
+        sourceUrl: v.sourceUrl ?? job?.sourceUrl,
+      })
       check(
         !conflict,
         'Already tracked: ' + conflict?.company + ' · ' + conflict?.role,
@@ -263,6 +267,19 @@ export function mutate(
         'replied',
         'deadline',
       ])
+      // Older tabs and assistants may not send these, so keep what is saved.
+      Object.assign(
+        m,
+        pick(
+          {
+            source: v.source ?? job?.source,
+            sourceUrl: v.sourceUrl ?? job?.sourceUrl,
+          },
+          ['source', 'sourceUrl'],
+        ),
+      )
+      check(m.source.length <= 100, 'Use a source name of up to 100 characters.')
+      check(!m.sourceUrl || address(m.sourceUrl), 'Check the source link.')
       if(job?.previousResume)m.previousResume=job.previousResume
       check(!m.deadline || validDate(m.deadline))
       for (const [k, type] of [

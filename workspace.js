@@ -42,12 +42,17 @@ export function duplicate(jobs, entry) {
       return ''
     }
   }
+  // A job found on one site and applied to on another has two links. Two equal
+  // source links are not enough: people may paste the same search page.
+  const same = (a, b) => canonical(a) && canonical(a) === canonical(b)
   return jobs.find(
     (j) =>
       j.id !== entry.id &&
       ((normalized(j.company) === normalized(entry.company) &&
         normalized(j.role) === normalized(entry.role)) ||
-        (canonical(entry.url) && canonical(entry.url) === canonical(j.url))),
+        same(entry.url, j.url) ||
+        same(entry.url, j.sourceUrl) ||
+        same(entry.sourceUrl, j.url)),
   )
 }
 export const profileKeys =

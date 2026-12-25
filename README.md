@@ -194,6 +194,7 @@ Visualize your job search activity and identify applications that require attent
 | **Job Application Tracker** | Organize companies, roles, application dates and statuses. |
 | **Kanban Board** | Visualize your recruitment pipeline. |
 | **One-Click Job Save** | Save a job page from your browser with a bookmark button that fills in the form. |
+| **Source Tracking** | Keep the page where you applied and the platform where you found the job. |
 | **Duplicate Detection** | Get a warning when a company and role, or a job link, is already tracked. |
 | **Follow-up Management** | Keep track of applications that need attention. |
 | **Interview Management** | Organize interview-related information. |

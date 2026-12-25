@@ -438,6 +438,11 @@ async function saveStatus(value) {
     }
   }
 }
+function foundOn(j) {
+  if (!j.source && !j.sourceUrl) return ''
+  const name = esc(j.source || new URL(j.sourceUrl).hostname)
+  return `<div class="dates">Found on <b>${j.sourceUrl ? `<a href="${esc(j.sourceUrl)}" target="_blank" rel="noopener">${name}</a>` : name}</b></div>`
+}
 let detailVersion
 function detail(id) {
   detailVersion = db.version
@@ -453,7 +458,7 @@ function detail(id) {
     modal.close()
     return
   }
-  modal.innerHTML = `<div class="bar"><strong>${j ? 'Application details' : 'Document'}</strong><button aria-label="Close" data-action="close">${i('x')}</button></div><div class="inside">${j ? `<div class="who">${avatar(j)}<div><h2>${esc(j.company)}</h2>${esc(j.role)}</div></div><div class="meta">${badge(j)}<a class="primary" href="${esc(j.url)}" target="_blank" rel="noopener">Job post ${i('arrow-up-right')}</a></div><div class="dates">Applied <b>${applicationDate(j)}</b> Follow-up <b>${fmt(j.follow, true)}</b></div>${commentsPanel(j)}${editor(j)}${statusTimeline(j)}${related(j)}${markdown(j.body)}` : markdown(doc)}</div>`
+  modal.innerHTML = `<div class="bar"><strong>${j ? 'Application details' : 'Document'}</strong><button aria-label="Close" data-action="close">${i('x')}</button></div><div class="inside">${j ? `<div class="who">${avatar(j)}<div><h2>${esc(j.company)}</h2>${esc(j.role)}</div></div><div class="meta">${badge(j)}<a class="primary" href="${esc(j.url)}" target="_blank" rel="noopener">Job post ${i('arrow-up-right')}</a></div>${foundOn(j)}<div class="dates">Applied <b>${applicationDate(j)}</b> Follow-up <b>${fmt(j.follow, true)}</b></div>${commentsPanel(j)}${editor(j)}${statusTimeline(j)}${related(j)}${markdown(j.body)}` : markdown(doc)}</div>`
   dirty = false
   if (j)
     $('#stage').onchange = () => {
@@ -974,7 +979,9 @@ function jobForm(id, found) {
         : `<details class="wide saver"><summary>Save jobs in one click</summary><p>Drag this button to your bookmarks bar. On a job page, click it and this form opens already filled in. Press Ctrl+Shift+B if the bar is hidden.</p><a class="minor" data-op="saver" href="${esc(bookmarklet(location.origin))}">Save to LetMeApply</a><p role="status"></p></details>`) +
       f('company', 'Company', 'text', true) +
       f('role', 'Position', 'text', true) +
-      f('url', 'Job link', 'url', true, true) +
+      f('url', 'Job link · where you apply', 'url', true, true) +
+      f('source', 'Found on · for example LinkedIn') +
+      f('sourceUrl', 'Source link', 'url') +
       f('status', 'Status', statuses, true) +
       f('location', 'Location / work mode') +
       f('date', 'Applied on', 'date') +

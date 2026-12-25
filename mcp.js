@@ -78,11 +78,12 @@ export async function mcp(req, res) {
         total: jobs.length,
         jobs: jobs
           .slice(offset, offset + 30)
-          .map(({ id, company, role, url, status, date, follow }) => ({
+          .map(({ id, company, role, url, source, status, date, follow }) => ({
             id,
             company,
             role,
             url,
+            source,
             status,
             date,
             follow,
@@ -201,7 +202,23 @@ export async function mcp(req, res) {
       {
         company: short,
         role: short,
-        url: z.string().url().max(2000),
+        url: z
+          .string()
+          .url()
+          .max(2000)
+          .describe('The page where the user actually applies'),
+        source: z
+          .string()
+          .trim()
+          .max(100)
+          .optional()
+          .describe('Platform where the job was found, such as LinkedIn'),
+        sourceUrl: z
+          .string()
+          .url()
+          .max(2000)
+          .optional()
+          .describe('The job page on that platform, if different from url'),
         location: short.optional(),
         description: note.optional(),
         skills: note.optional(),
