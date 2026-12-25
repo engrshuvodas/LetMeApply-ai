@@ -143,8 +143,57 @@ export function mutate(
       doc.file = true
     }
     check(doc.text || doc.file, 'Provide text or a PDF.')
+    if (v.ai === true) doc.ai = true
+    if (v.job) {
+      const target = base.jobs.find((j) => j.id === v.job)
+      check(target, 'Job not found.')
+      doc.job = target.id
+      // Link it as the version to use, unless the application was already sent.
+      if (target.date === '—') {
+        w.meta[target.id] ??= {}
+        w.meta[target.id][doc.kind === 'Resume' ? 'resume' : 'letter'] = doc.id
+        w.meta[target.id].updatedAt = at
+      }
+    }
     w.documents.push(doc)
     note = 'Added ' + doc.kind.toLowerCase() + ' version · ' + doc.name
+  } else if (kind === 'followup') {
+    check(job, 'Job not found.')
+    const { date } = pick(v, ['date'])
+    if (date) {
+      check(
+        !job.status.startsWith('Skipped') &&
+          ![
+            'Ready for your review',
+            'Shortlisted for review',
+            'Rejected',
+            'Hired',
+            'Withdrawn',
+            'On hold',
+          ].includes(job.status),
+        'Only an active application can have a follow-up date.',
+      )
+      check(
+        validDate(date) && (job.date === '—' || date >= job.date),
+        'Check the follow-up date.',
+      )
+    }
+    let hits = 0
+    files[tracker] = read(tracker)
+      .split('\n')
+      .map((row) => {
+        if (!row.includes('(APPLICATION-REPORT.md#' + id + ')')) return row
+        const fields = row.split('|')
+        check(fields.length === 8, 'Check the tracker entry.')
+        hits++
+        fields[6] = ' ' + (date || '—') + ' '
+        return fields.join('|')
+      })
+      .join('\n')
+    check(hits === 1, 'Check the tracker entry.')
+    w.meta[id] ??= {}
+    w.meta[id].updatedAt = at
+    note = (date ? 'Follow-up ' + date : 'Cleared follow-up') + ' · ' + job.company
   } else if (kind === 'delete' || kind === 'job') {
     check(!id || job, 'The selected job no longer exists.')
     const r = read(report).split(/^## /m)

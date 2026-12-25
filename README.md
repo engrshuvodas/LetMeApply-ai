@@ -193,6 +193,8 @@ Visualize your job search activity and identify applications that require attent
 | **Smart Dashboard** | View your job search activity from one workspace. |
 | **Job Application Tracker** | Organize companies, roles, application dates and statuses. |
 | **Kanban Board** | Visualize your recruitment pipeline. |
+| **One-Click Job Save** | Save a job page from your browser with a bookmark button that fills in the form. |
+| **Duplicate Detection** | Get a warning when a company and role, or a job link, is already tracked. |
 | **Follow-up Management** | Keep track of applications that need attention. |
 | **Interview Management** | Organize interview-related information. |
 | **Career Analytics** | Understand your application activity through visual reports. |
@@ -200,9 +202,11 @@ Visualize your job search activity and identify applications that require attent
 | **Career Profile** | Maintain reusable professional information. |
 | **Document Management** | Store your resume and career documents. |
 | **AI Connections** | Connect compatible AI assistants using MCP. |
+| **AI-Written Documents** | Let your connected assistant save cover letters and tailored resumes to a job. |
 | **AI Work Log** | Maintain visibility into recorded AI activities. |
 | **OAuth Authorization** | Manage permission-based access for connected assistants. |
 | **Cloud Workspace** | Access your personal application records online. |
+| **Owner Dashboard** | See sign-ins and feature usage, remove access, create reset links, pause sign-ups and delete accounts. |
 | **Light & Dark Mode** | Choose your preferred interface appearance. |
 
 ---
@@ -246,6 +250,15 @@ Open **Settings → AI Connections** and follow the setup instructions for your 
 Research opportunities, review applications, record progress and manage follow-ups.
 
 Your connected assistant can interact with your workspace according to the permissions you approve.
+
+### Save Jobs in One Click
+
+1. On a computer, choose **Add job** and open **Save jobs in one click**.
+2. Drag **Save to LetMeApply** to your bookmarks bar.
+3. On a job page, click the bookmark. The job form opens with the link and the details it could find.
+4. Check the details and save.
+
+Select the job description before clicking to include exactly that text. The bookmark reads only the page you click it on, and nothing is saved until you press save.
 
 ---
 
@@ -344,11 +357,17 @@ Connector availability may depend on your account and organization settings.
 | `get_profile` | Read | Retrieve career profile information. |
 | `list_jobs` | Read | Retrieve tracked job applications. |
 | `get_application` | Read | Access individual application details. |
-| `get_resume` | Resume | Retrieve the latest authorized resume. |
+| `list_interviews` | Read | Retrieve planned and past interviews. |
+| `get_resume` | Resume | Retrieve the latest resume you added. |
+| `list_documents` | Resume | List saved resumes and cover letters. |
+| `get_document` | Resume | Read one saved document. |
 | `add_application` | Write | Record a new job application. |
 | `update_status` | Write | Update application progress. |
 | `add_comment` | Write | Add application notes. |
 | `add_work_log` | Write | Record AI-related activities. |
+| `save_document` | Write | Save a cover letter or tailored resume for a job. |
+| `save_interview` | Write | Schedule or update an interview. |
+| `set_follow_up` | Write | Set or clear a follow-up date. |
 
 Read, write and resume permissions are managed through the authorization process.
 
@@ -393,6 +412,8 @@ After connecting a compatible AI assistant, try prompts such as:
 
 > Identify the skills I should highlight for this position.
 
+> Write a cover letter for this job from my resume and save it to the application.
+
 </details>
 
 <details>
@@ -403,6 +424,8 @@ After connecting a compatible AI assistant, try prompts such as:
 > Review my application history and identify opportunities that may need a follow-up.
 
 > Summarize my recent job search activity.
+
+> Schedule my interview for Monday at 10:30 and add likely questions to its notes.
 
 </details>
 
@@ -465,9 +488,11 @@ Changing an account password revokes existing AI connections.
 
 LetMeApply AI is currently a pilot product.
 
-Email-based account recovery is not yet available. Save your account credentials in a trusted password manager.
+Email-based account recovery is not yet available. The site owner can create a one-time password reset link that lasts 24 hours. Save your account credentials in a trusted password manager.
 
-Additional production safeguards, account deletion workflows, storage quotas, privacy terms and operational monitoring are required before broad distribution.
+The site owner can see usernames, sign-in times and which features are used, and can delete accounts. Users cannot yet export or delete their own account themselves.
+
+Additional production safeguards, storage quotas, privacy terms and operational monitoring are required before broad distribution.
 
 ---
 
@@ -583,6 +608,7 @@ LetMeApply-ai/
 ├── oauth.js
 ├── status.js
 ├── store.js
+├── usage.js
 ├── workspace.js
 │
 ├── package.json
@@ -607,22 +633,25 @@ The long-term goal is to develop LetMeApply AI into a complete AI-assisted job s
 - [x] OAuth authorization
 - [x] Codex and Claude connection guides
 - [x] AI work logging
+- [x] Duplicate application detection
+- [x] One-click job saving from the browser
+- [x] AI-saved cover letters, tailored resumes, interviews and follow-ups
+- [x] Username change
+- [x] Owner dashboard with reset links and account deletion
 
 ### Future Development
 
 - [ ] Automated job discovery
 - [ ] Advanced AI job matching
-- [ ] Automatic duplicate application detection
 - [ ] Recruiter email detection
 - [ ] Gmail and Outlook integration
 - [ ] Application status synchronization
-- [ ] Personalized resume optimization
-- [ ] AI cover letter generation
 - [ ] Interview preparation assistant
 - [ ] Browser extension
 - [ ] User-approved application automation
 - [ ] Additional AI client integrations
-- [ ] Email verification and account recovery
+- [ ] Email verification and email account recovery
+- [ ] Personal data export and self-service account deletion
 - [ ] Advanced security and privacy controls
 
 Roadmap items represent planned or proposed improvements, not currently available features.

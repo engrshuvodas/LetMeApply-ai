@@ -1300,3 +1300,17 @@ progress {
 .dates {
   flex-wrap: wrap;
 }
+.saver summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+.saver p {
+  margin: 8px 0;
+  font-size: 12px;
+}
+.saver a {
+  display: inline-flex;
+  cursor: grab;
+  text-decoration: none;
+}

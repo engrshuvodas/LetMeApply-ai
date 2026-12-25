@@ -7,9 +7,10 @@ const esc = (s) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 const descriptions = {
-  read: 'Read my profile, jobs and comments',
-  write: 'Add jobs, update status, write comments and AI logs',
-  resume: 'Read my latest resume, including contact details',
+  read: 'Read my profile, jobs, interviews and comments',
+  write:
+    'Add jobs, update status and follow-ups, save cover letters, resumes and interviews, write comments and AI logs',
+  resume: 'Read my resumes and cover letters, including contact details',
 }
 async function request(key, data) {
   const r = await fetch(

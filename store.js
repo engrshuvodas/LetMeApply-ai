@@ -168,7 +168,9 @@ export async function account(id) {
     const done = actionName(body)
     if (done) track(u, actor ? done + ' with ' + actor : done, at)
     const next = current(),
-      key = body.id || next.jobs.find((j) => !base.workspace.meta[j.id])?.id
+      key = ['interview', 'document'].includes(body.kind)
+        ? body.values.job
+        : body.id || next.jobs.find((j) => !base.workspace.meta[j.id])?.id
     if (actor) {
       const w = next.workspace
       const action = {
@@ -176,6 +178,9 @@ export async function account(id) {
         status: 'Status updated to ' + body.status,
         comment: 'Added comment',
         log: 'Work logged',
+        interview: 'Interview saved',
+        document: 'Document saved',
+        followup: 'Follow-up updated',
       }[body.kind]
       w.logs.unshift({
         at,
@@ -184,6 +189,12 @@ export async function account(id) {
         action: indiaTime(at) + ' · ' + actor + ' · ' + action,
         reason: body.reason || action,
         fields:
+          {
+            interview: () =>
+              body.values.round + ' · ' + body.values.when.replace('T', ' '),
+            document: () => body.values.kind + ' · ' + body.values.name,
+            followup: () => body.values.date || 'Cleared',
+          }[body.kind]?.() ||
           body.fields || body.values?.text || body.values?.description || '',
       })
       u.files['workspace.json'] = JSON.stringify(w)

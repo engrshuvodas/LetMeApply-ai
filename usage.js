@@ -19,6 +19,7 @@ export const pageNames = [
 const names = {
   status: 'Updated a status',
   comment: 'Added a comment',
+  followup: 'Set a follow-up',
   interview: 'Saved an interview',
   removeInterview: 'Removed an interview',
   document: 'Added a document',

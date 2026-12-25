@@ -163,6 +163,62 @@ test('MCP discovery, consent, PKCE, per-user writes, rotation and disconnect', a
       const db = await json(get(api + 'sync', cookie))
       assert.equal(db.jobs[0].status, 'On hold')
       assert.equal(db.workspace.logs.length, 4)
+      const fails = async (name, args) => {
+        const reply = await json(rpc('tools/call', { name, arguments: args }))
+        assert.ok(reply.result.isError, name)
+      }
+      // A follow-up needs an active application.
+      await fails('set_follow_up', { id, date: '2099-01-05' })
+      await call('save_document', {
+        id,
+        kind: 'Resume',
+        name: 'Sample resume',
+        text: 'Tailored text',
+      })
+      // The user's own resume stays the source, not the tailored copy.
+      const own = await json(rpc('tools/call', { name: 'get_resume', arguments: {} }))
+      assert.equal(own.result.content[0].resource.blob, file)
+      await call('save_document', {
+        id,
+        kind: 'Cover letter',
+        name: 'Sample letter',
+        text: 'Dear team',
+      })
+      await call('update_status', { id, status: 'Applied' })
+      await call('set_follow_up', { id, date: '2099-01-05' })
+      await fails('set_follow_up', { id, date: '2001-01-05' })
+      await fails('save_interview', { id, round: 'No time given' })
+      await call('save_interview', {
+        id,
+        round: 'First round',
+        when: '2099-01-04T10:30',
+        notes: 'Prepare',
+      })
+      const { interviews } = await call('list_interviews', {})
+      await call('save_interview', {
+        id,
+        interview_id: interviews[0].id,
+        state: 'Completed',
+      })
+      await call('save_document', {
+        id,
+        kind: 'Cover letter',
+        name: 'Later letter',
+        text: 'Written after applying',
+      })
+      const { job, interviews: rounds } = await call('get_application', { id })
+      assert.equal(job.follow, '2099-01-05')
+      assert.deepEqual(
+        rounds.map((x) => [x.round, x.state, x.notes]),
+        [['First round', 'Completed', 'Prepare']],
+      )
+      const { documents } = await call('list_documents', {})
+      const letter = documents.find((d) => d.name === 'Sample letter')
+      // Documents saved after applying do not replace the versions that were used.
+      assert.equal(job.letter, letter.id)
+      assert.equal((await call('get_document', { id: letter.id })).text, 'Dear team')
+      const after = await json(get(api + 'sync', cookie))
+      assert.ok(!JSON.stringify(after.workspace.logs).includes('Dear team'))
       assert.equal((await json(get(api + 'sync', b.cookie))).jobs.length, 0)
     }
     const { links } = await json(get(api + 'connections', cookie))

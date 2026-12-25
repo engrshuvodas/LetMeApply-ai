@@ -101,18 +101,67 @@ export async function mcp(req, res) {
       return result({
         job,
         comments: db.workspace.comments.filter((c) => c.job === id),
+        interviews: db.workspace.interviews.filter((x) => x.job === id),
       })
     },
   )
-  if (g.scopes.includes('resume'))
+  tool(
+    'list_interviews',
+    'Read planned and past interviews. Times are in India Standard Time.',
+    {},
+    () => {
+      const { jobs, workspace } = a.current()
+      return result({
+        interviews: workspace.interviews.map((x) => {
+          const job = jobs.find((j) => j.id === x.job)
+          return { ...x, company: job?.company, role: job?.role }
+        }),
+      })
+    },
+  )
+  if (g.scopes.includes('resume')) {
+    tool(
+      'list_documents',
+      'List saved resumes and cover letters, newest first.',
+      {},
+      () =>
+        result({
+          documents: a
+            .current()
+            .workspace.documents.map(({ id, name, kind, date, job, file, ai }) => ({
+              id,
+              name,
+              kind,
+              date,
+              job,
+              pdf: !!file,
+              savedByAssistant: !!ai,
+            }))
+            .reverse(),
+        }),
+    )
+    tool(
+      'get_document',
+      'Read the text of one saved resume or cover letter.',
+      { id },
+      ({ id }) => {
+        const d = a.current().workspace.documents.find((d) => d.id === id)
+        if (!d) throw new Invalid('Unknown document')
+        return result(
+          d.text
+            ? d
+            : { ...d, message: 'This is a PDF without text. Use get_resume.' },
+        )
+      },
+    )
     tool(
       'get_resume',
-      'Read the most recently added resume as text or PDF. Never share it externally without permission.',
+      'Read the latest resume the user added, as text or PDF. Versions tailored by an assistant are in list_documents. Never share it externally without permission.',
       {},
       async () => {
         const d = a
           .current()
-          .workspace.documents.findLast((d) => d.kind === 'Resume')
+          .workspace.documents.findLast((d) => d.kind === 'Resume' && !d.ai)
         if (!d) return result({ message: 'No resume uploaded yet.' })
         if (!d.file) return result({ name: d.name, text: d.text })
         const pdf = await load('documents/' + a.id + '/' + d.id + '.pdf')
@@ -130,6 +179,7 @@ export async function mcp(req, res) {
         }
       },
     )
+  }
   if (g.scopes.includes('write')) {
     const write = (name, desc, schema, build) =>
       tool(
@@ -178,6 +228,66 @@ export async function mcp(req, res) {
       'Record verified work on an existing application.',
       { id, reason: note, fields: note },
       (v) => ({ kind: 'log', ...v }),
+    )
+    write(
+      'save_document',
+      'Save a cover letter or tailored resume you wrote for one application. Use only facts from the user’s own profile and resume. Saved as a new version; nothing is sent to employers.',
+      {
+        id,
+        kind: z.enum(['Resume', 'Cover letter']),
+        name: z
+          .string()
+          .trim()
+          .min(1)
+          .max(150)
+          .describe('Short version name without | [ ] < >'),
+        text: z.string().trim().min(1).max(20000),
+      },
+      ({ id, ...v }) => ({
+        kind: 'document',
+        values: { ...v, job: id, ai: true },
+      }),
+    )
+    write(
+      'save_interview',
+      'Schedule an interview, or update one by passing interview_id. Put preparation and likely questions in notes. Omitted fields keep their value.',
+      {
+        id,
+        interview_id: z.string().max(100).optional(),
+        round: short.max(190).optional(),
+        when: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
+          .optional()
+          .describe('India Standard Time, YYYY-MM-DDTHH:MM'),
+        state: z.enum(['Scheduled', 'Completed', 'Cancelled']).optional(),
+        link: z.string().url().max(2000).optional(),
+        contact: z.string().max(250).optional(),
+        notes: z.string().max(20000).optional(),
+      },
+      ({ id, interview_id, ...v }) => {
+        const old = interview_id
+          ? a
+              .current()
+              .workspace.interviews.find(
+                (x) => x.id === interview_id && x.job === id,
+              )
+          : { state: 'Scheduled' }
+        if (!old) throw new Invalid('Unknown interview for this application')
+        const given = Object.fromEntries(
+          Object.entries(v).filter(([, x]) => x !== undefined),
+        )
+        const values = { ...old, ...given, job: id }
+        if (!values.round || !values.when)
+          throw new Invalid('A new interview needs round and when.')
+        return { kind: 'interview', id: interview_id, values }
+      },
+    )
+    write(
+      'set_follow_up',
+      'Set or clear the follow-up date of an active application. Pass an empty date to clear it.',
+      { id, date: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/) },
+      ({ id, date }) => ({ kind: 'followup', id, values: { date } }),
     )
   }
   const transport = new StreamableHTTPServerTransport({

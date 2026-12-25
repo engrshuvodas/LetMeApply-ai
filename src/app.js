@@ -7,6 +7,7 @@ import './style.css'
 import './glass.css'
 import { connections, bindConnections, authorize } from './connections.js'
 import { admin, bindAdmin } from './admin.js'
+import { bookmarklet, captured } from './capture.js'
 import { sky, ribbon } from './sky.js'
 import { marked } from 'marked'
 import purify from 'dompurify'
@@ -883,6 +884,7 @@ function form(title, kind, id, html, submit = 'Save to workspace') {
       save.disabled = !!existing
     }
     f.oninput = validate
+    if (!id) validate()
   }
   f.onsubmit = async (e) => {
     e.preventDefault()
@@ -936,8 +938,8 @@ const profileFields = (p) =>
       ),
     )
     .join('')
-function jobForm(id) {
-  const j = findJob(id) || { status: 'Shortlisted for review' }
+function jobForm(id, found) {
+  const j = findJob(id) || { status: 'Shortlisted for review', ...found }
   const f = (...args) => input(j, ...args)
   const docs = (kind) => [
     ['', 'None'],
@@ -949,7 +951,12 @@ function jobForm(id) {
     id ? 'Edit job' : 'Add job',
     'job',
     id,
-    f('company', 'Company', 'text', true) +
+    (id
+      ? ''
+      : found
+        ? '<small class="wide">Details came from the page you were viewing. Check them, then save.</small>'
+        : `<details class="wide saver"><summary>Save jobs in one click</summary><p>Drag this button to your bookmarks bar. On a job page, click it and this form opens already filled in. Press Ctrl+Shift+B if the bar is hidden.</p><a class="minor" data-op="saver" href="${esc(bookmarklet(location.origin))}">Save to LetMeApply</a><p role="status"></p></details>`) +
+      f('company', 'Company', 'text', true) +
       f('role', 'Position', 'text', true) +
       f('url', 'Job link', 'url', true, true) +
       f('status', 'Status', statuses, true) +
@@ -1365,6 +1372,10 @@ async function operate(t) {
         return await write('theme', '', {
           theme: db.workspace.theme === 'dark' ? 'light' : 'dark',
         })
+      case 'saver':
+        t.nextElementSibling.textContent =
+          'Drag it to the bookmarks bar instead of clicking it here.'
+        return
       case 'add':
         return jobForm('')
       case 'edit':
@@ -1441,6 +1452,13 @@ function render() {
   }
   icons()
 }
+function openCaptured() {
+  if (!db || modal.open || !location.hash.startsWith('#add=')) return
+  const found = captured(location.hash)
+  history.replaceState(null, '', location.pathname)
+  if (found) jobForm('', found)
+  else notify('Could not read that page. Add the job by hand.')
+}
 async function refresh() {
   if (changingPassword || busy || saving || savingForm) return
   busy = true
@@ -1472,6 +1490,7 @@ async function refresh() {
       if (modal.open && !dirty) detail(selected)
       else if (modal.open && dirty && $('#feedback'))
         $('#feedback').textContent = 'Workspace changed. Reopen before saving.'
+      openCaptured()
     } else if (page === 0 || page === 2 || page === 9) {
       if (!query && !modal.open) render()
     }
@@ -1650,6 +1669,7 @@ function resetPassword(token) {
 }
 addEventListener('hashchange', () => {
   if (location.hash.startsWith('#reset=')) location.reload()
+  openCaptured()
 })
 const resetting = location.hash.match(/^#reset=([a-f0-9]{64}\.[\w-]{43})$/)
 const pairing = location.hash.match(/^#pair=([a-z0-9@._%+-]{3,100})$/)

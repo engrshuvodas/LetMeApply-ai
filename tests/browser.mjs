@@ -85,7 +85,7 @@ try {
     }),
   )
   const { tools } = await client.listTools()
-  assert.equal(tools.length, 7)
+  assert.equal(tools.length, 11)
   const added = await client.callTool({
     name: 'add_application',
     arguments: {
