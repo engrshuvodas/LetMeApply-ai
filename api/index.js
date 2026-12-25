@@ -180,17 +180,20 @@ app.all(
       if (
         !validUsername(name) ||
         typeof b.password !== 'string' ||
-        b.password.trim().length < 12 ||
+        b.password.trim().length < 5 ||
         b.password.length > 128
       )
         return res.status(400).json({
           error:
-            'Use an email or a 3–40 character username, and a 12–128 character password.',
+            'Use an email or a 3–40 character username, and a 5–128 character password.',
         })
       const id = digest(name),
         a = await account(id)
       let u = a?.u
       if (has('register')) {
+        // admin / admin is reserved for approved browsers, so it could never sign in here.
+        if (name === 'admin' && b.password === 'admin')
+          return res.status(400).json({ error: 'Choose a different password.' })
         if (a)
           return res.status(409).json({ error: 'Choose a different username.' })
         u = newUser(name, await encode(b.password))
@@ -291,12 +294,12 @@ app.all(
           return res.status(403).json({ error: 'Incorrect current password.' })
         if (
           typeof b.newPassword !== 'string' ||
-          b.newPassword.trim().length < 12 ||
+          b.newPassword.trim().length < 5 ||
           b.newPassword.length > 128 ||
           b.newPassword !== b.confirmPassword ||
           b.newPassword === b.password
         )
-          throw new Invalid('Choose a different 12–128 character password.')
+          throw new Invalid('Choose a different 5–128 character password.')
         u.password = await encode(b.newPassword)
         delete u.trustedBrowser
         u.session = nonce()

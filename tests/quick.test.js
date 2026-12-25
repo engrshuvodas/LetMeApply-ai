@@ -60,7 +60,7 @@ test('an email address works as a username from any browser', async (t) => {
         body: JSON.stringify({ username, password }),
       },
     )
-  const password = randomUUID()
+  const password = 'ab3de'
   const email = 'sample.user@example.com'
   assert.equal((await post('register', email, password)).status, 200)
   assert.equal(
@@ -68,6 +68,7 @@ test('an email address works as a username from any browser', async (t) => {
     200,
   )
   assert.equal((await post('login', email, randomUUID())).status, 401)
+  assert.equal((await post('register', 'four', 'abcd')).status, 400)
   assert.ok(validUsername('sample'))
   for (const bad of ['a@b', '@example.com', 'a b@example.com', '../x@example.com'])
     assert.equal(validUsername(bad), false)
