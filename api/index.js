@@ -1,5 +1,4 @@
 import express from 'express'
-import { webcrypto } from 'node:crypto'
 import { rateLimit } from 'express-rate-limit'
 import {
   origin,
@@ -32,15 +31,6 @@ import { mcp } from '../mcp.js'
 import { Invalid } from '../mutate.js'
 import { track, trackLogin, trackPages } from '../usage.js'
 const app = express()
-const active = (t) => !!t && (t.persistent === true || t.until > Date.now())
-const importDeviceKey = (encoded) =>
-  webcrypto.subtle.importKey(
-    'spki',
-    Buffer.from(encoded, 'base64'),
-    { name: 'ECDSA', namedCurve: 'P-256' },
-    false,
-    ['verify'],
-  )
 // A sign-in must not fail because its usage entry could not be saved.
 const saveUsage = (a) =>
   a.commit().catch((e) => console.warn('Usage not saved', e.name))
@@ -73,10 +63,6 @@ const limit = rateLimit({
       'password',
       'username',
       'reset',
-      'trust',
-      'pair',
-      'challenge',
-      'bind',
     ].some((k) => Object.hasOwn(req.query, k)),
 })
 app.all(
@@ -103,43 +89,6 @@ app.all(
       cookie('', 0)
       return res.json({})
     }
-    // The browser holds the random secret. The displayed fingerprint cannot sign in.
-    const device = open(
-      'browser',
-      req.get('cookie')?.match(/(?:^|; *)mh_device=([^;]+)/)?.[1],
-    )
-    function issueDevice(id, secret = nonce(), days = 90) {
-      const ttl = days * 86400
-      res.cookie('mh_device', sign('browser', { id, secret }, ttl), {
-        httpOnly: true,
-        secure: !!process.env.VERCEL,
-        sameSite: 'strict',
-        path: '/api',
-        maxAge: ttl * 1000,
-      })
-      return digest(secret)
-    }
-    if (post && has('pair')) {
-      if (!validUsername(b.username))
-        return res.sendStatus(400)
-      const id = (await findAccount(b.username))?.id ?? digest(b.username)
-      const fingerprint =
-        device?.id === id ? digest(device.secret) : issueDevice(id)
-      return res.json({ fingerprint })
-    }
-    if (post && has('challenge')) {
-      const owner = await account(b.id)
-      const t = owner?.u.trustedBrowser
-      if (!t?.persistent || !t.publicKey || digest(t.publicKey) !== b.keyId)
-        return res.sendStatus(401)
-      return res.json({
-        challenge: sign(
-          'quick',
-          { id: owner.id, revision: t.revision, random: nonce() },
-          60,
-        ),
-      })
-    }
     if (post && has('reset')) {
       const a = await findReset(b.token)
       if (!a)
@@ -155,7 +104,6 @@ app.all(
         throw new Invalid('Choose a different 5–128 character password.')
       a.u.password = await encode(b.password)
       delete a.u.reset
-      delete a.u.trustedBrowser
       a.u.session = nonce()
       a.u.grants = []
       track(a.u, 'Reset password')
@@ -166,63 +114,6 @@ app.all(
       const name = String(b.username || '')
         .trim()
         .toLowerCase()
-      if (
-        has('login') &&
-        !has('register') &&
-        name === 'admin' &&
-        b.password === 'admin'
-      ) {
-        const challenge = open('quick', b.challenge)
-        const owner = challenge
-          ? await account(challenge.id)
-          : device && (await account(device.id))
-        const trusted = owner?.u.trustedBrowser
-        const matched =
-          active(trusted) &&
-          device?.id === owner.id &&
-          trusted.fingerprint === digest(device.secret)
-        if (
-          !matched &&
-          challenge &&
-          trusted?.persistent &&
-          trusted.publicKey &&
-          trusted.revision === challenge.revision &&
-          typeof b.signature === 'string' &&
-          b.signature.length === 88 &&
-          (await webcrypto.subtle.verify(
-            { name: 'ECDSA', hash: 'SHA-256' },
-            await importDeviceKey(trusted.publicKey),
-            Buffer.from(b.signature, 'base64'),
-            Buffer.from(b.challenge),
-          ))
-        ) {
-          // Rotate the revision atomically so a signed challenge cannot be reused.
-          const secret = nonce()
-          trusted.revision = nonce()
-          trusted.fingerprint = digest(secret)
-          trackLogin(owner.u)
-          await owner.commit()
-          issueDevice(owner.id, secret, 400)
-        } else if (!matched)
-          return res.status(401).json({
-            error:
-              'This browser is not approved. Use your full account credentials.',
-          })
-        if (matched) {
-          trackLogin(owner.u)
-          await saveUsage(owner)
-        }
-        if (matched && trusted.persistent)
-          issueDevice(owner.id, device.secret, 400)
-        cookie(
-          sign(
-            'session',
-            { id: owner.id, key: owner.u.session, device: trusted.grant },
-            43200,
-          ),
-        )
-        return res.json({})
-      }
       if (
         !validUsername(name) ||
         typeof b.password !== 'string' ||
@@ -237,7 +128,7 @@ app.all(
       const id = a?.id ?? digest(name)
       let u = a?.u
       if (has('register')) {
-        // admin / admin is reserved for approved browsers, so it could never sign in here.
+        // Too easy to guess.
         if (name === 'admin' && b.password === 'admin')
           return res.status(400).json({ error: 'Choose a different password.' })
         if (!(await signupsOpen()))
@@ -269,18 +160,10 @@ app.all(
       req.get('cookie')?.match(/(?:^|; *)mh=([^;]+)/)?.[1],
     )
     const a = ticket && (await account(ticket.id))
-    if (!a || a.u.blocked || ticket.key !== a.u.session)
+    // Sessions opened by the removed quick sign-in carry a device and are refused.
+    if (!a || a.u.blocked || ticket.key !== a.u.session || ticket.device)
       return res.status(401).json({})
     const { u } = a
-    const trusted = u.trustedBrowser
-    if (
-      ticket.device &&
-      (!active(trusted) ||
-        ticket.device !== trusted.grant ||
-        device?.id !== a.id ||
-        digest(device.secret) !== trusted.fingerprint)
-    )
-      return res.status(401).json({})
     const admin = isAdmin(a.id)
     if (admin) res.set('X-Admin', '1')
     if (has('admin')) {
@@ -293,11 +176,6 @@ app.all(
         ])
         return res.json({ ...list, signups, history })
       }
-      // Quick sign-in is a convenience for one browser, not enough to manage other people.
-      if (ticket.device)
-        return res.status(403).json({
-          error: 'Sign in with your full password to manage users.',
-        })
       const { action } = b
       const log = (what, target = '') =>
         recordAdmin({ admin: u.username, what, target })
@@ -335,78 +213,11 @@ app.all(
       }
       return res.json({ ...result, history: await adminHistory() })
     }
-    const here =
-      active(trusted) &&
-      device?.id === a.id &&
-      trusted.fingerprint === digest(device.secret)
-    if (!post && has('trust')) {
-      if (here && trusted.persistent) issueDevice(a.id, device.secret, 400)
-      return res.json({
-        until: active(trusted) ? trusted.until : null,
-        persistent: trusted?.persistent === true,
-        here,
-        ...(here && trusted.persistent
-          ? {
-              id: a.id,
-              keyId: trusted.publicKey ? digest(trusted.publicKey) : null,
-            }
-          : {}),
-      })
-    }
     if (post) {
       if (has('usage')) {
         const saved = trackPages(u, b.pages)
         if (saved) await a.commit()
         return res.json({ saved })
-      }
-      if (has('bind')) {
-        if (!here || !trusted.persistent || trusted.publicKey)
-          return res.sendStatus(403)
-        if (typeof b.publicKey !== 'string' || b.publicKey.length > 200)
-          return res.sendStatus(400)
-        try {
-          await importDeviceKey(b.publicKey)
-        } catch {
-          return res.sendStatus(400)
-        }
-        trusted.publicKey = b.publicKey
-        trusted.revision = nonce()
-        await a.commit()
-        return res.json({ bound: true })
-      }
-      if (has('trust')) {
-        if (b.revoke === true) {
-          delete u.trustedBrowser
-          await a.commit()
-          if (ticket.device) cookie('', 0)
-          return res.json({ signedOut: !!ticket.device })
-        }
-        if (!(await verify(b.password, u.password)))
-          return res
-            .status(403)
-            .json({ error: 'Enter your full account password.' })
-        if (b.keepCurrent === true) {
-          if (!active(trusted)) return res.sendStatus(409)
-          trusted.persistent = true
-          delete trusted.until
-          await a.commit()
-          return res.json({ persistent: true })
-        }
-        if (
-          b.fingerprint !== undefined &&
-          !/^[a-f0-9]{64}$/.test(b.fingerprint)
-        )
-          return res.sendStatus(400)
-        const fingerprint = b.fingerprint ?? issueDevice(a.id)
-        u.trustedBrowser = {
-          fingerprint,
-          grant: nonce(),
-          ...(b.persistent === true
-            ? { persistent: true }
-            : { until: Date.now() + 90 * 86400000 }),
-        }
-        await a.commit()
-        return res.json({ until: u.trustedBrowser.until })
       }
       if (has('username')) {
         const name = String(b.newUsername || '')
@@ -441,7 +252,6 @@ app.all(
           throw new Invalid('Choose a different 5–128 character password.')
         track(u, 'Changed password')
         u.password = await encode(b.newPassword)
-        delete u.trustedBrowser
         delete u.reset
         u.session = nonce()
         u.grants = []

@@ -263,10 +263,9 @@ export async function members(limit = 300) {
 export function block(u, blocked) {
   if (!blocked) return delete u.blocked
   u.blocked = new Date().toISOString()
-  // End every open session, AI connection and approved browser.
+  // End every open session and AI connection.
   u.session = nonce()
   u.grants = []
-  delete u.trustedBrowser
   delete u.reset
 }
 async function removeFiles(paths) {

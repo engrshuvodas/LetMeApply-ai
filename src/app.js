@@ -1,4 +1,3 @@
-import { bindBrowser, restoreBrowser } from './browser-key.js'
 import { duplicate, match, breakdown, recentJobs } from '../workspace.js'
 import { statuses, indiaDay, indiaTime } from '../status.js'
 import '@fontsource-variable/inter/index.css'
@@ -235,15 +234,7 @@ function login(error = '', signup = false) {
     e.preventDefault()
     $('.primary').disabled = true
     try {
-      let r = await post(signup ? 'register' : 'login', $('#pass').value)
-      if (
-        !signup &&
-        r.status === 401 &&
-        $('#username').value.trim().toLowerCase() === 'admin' &&
-        $('#pass').value === 'admin'
-      ) {
-        r = (await restoreBrowser().catch(() => null)) || r
-      }
+      const r = await post(signup ? 'register' : 'login', $('#pass').value)
       if (r.ok) {
         await refresh()
         return
@@ -623,8 +614,7 @@ function passwordForm() {
     field('password', 'Current password', 'current-password') +
     field('newPassword', 'New password', 'new-password') +
     field('confirmPassword', 'Confirm new password', 'new-password') +
-    '<div role="alert" id="notice"></div><button class="primary" type="submit">Change password</button></form></section>' +
-    '<section class="security" style="margin-top:18px"><h2>Quick sign-in</h2><p>Approve one private browser for 90 days or choose no time limit. Clearing site data removes its saved key. Anyone using that browser profile can sign in with admin / admin, even after sign out. Approving a new browser or changing the main password cancels the previous approval.</p><div id="browser-trust">Checking approval…</div></section>'
+    '<div role="alert" id="notice"></div><button class="primary" type="submit">Change password</button></form></section>'
   )
 }
 function bindUsername() {
@@ -665,7 +655,6 @@ function bindUsername() {
 }
 let changingPassword = false
 function bindSettings() {
-  showTrust()
   bindUsername()
   const form = $('#change-password')
   const notice = $('#notice')
@@ -1580,81 +1569,6 @@ modal.onclick = (e) => {
   if (saving || savingForm) return
   if (e.target === modal) modal.close()
 }
-async function showTrust() {
-  const box = $('#browser-trust')
-  if (!box) return
-  try {
-    const r = await fetch(api + '?trust')
-    if (!r.ok) throw Error('Sign in again.')
-    const info = await r.json()
-    const { until, here, persistent } = info
-    const approved = until || persistent
-    const bound =
-      persistent && here && (await bindBrowser(info).catch(() => false))
-    box.innerHTML =
-      (approved
-        ? '<p>' +
-          (here ? 'This browser' : 'Another browser') +
-          (persistent
-            ? ' approved without a time limit.'
-            : ' approved until ' + esc(stamp(until))) +
-          (persistent && here
-            ? bound
-              ? ' Browser key saved.'
-              : ' Browser key unavailable. Reapprove with local storage enabled.'
-            : '') +
-          '</p><button id="revoke-browser" type="button">Revoke approval</button>'
-        : '<p>No browser approved.</p>') +
-      (here && approved && (!persistent || bound)
-        ? ''
-        : '<form><label for="verify-browser">Full account password</label><div class="pass"><input id="verify-browser" type="password" required autocomplete="current-password"></div><label><input type="checkbox" id="keep-browser"> Keep approval without a time limit</label><button class="primary">Approve this browser</button></form>') +
-      '<p role="alert"></p>'
-    const save = async (body) => {
-      try {
-        const response = await fetch(api + '?trust', {
-          method: 'POST',
-          headers: { 'X-LetMeApply': '1', 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        })
-        const result = await response.json()
-        if (!response.ok)
-          throw Error(result.error || 'Could not update approval.')
-        if (result.signedOut)
-          return login('Approval revoked. Sign in with your full account.')
-        await showTrust()
-      } catch (e) {
-        box.querySelector('[role=alert]').textContent = e.message
-      }
-    }
-    const form = box.querySelector('form')
-    if (form)
-      form.onsubmit = (e) => {
-        e.preventDefault()
-        save({
-          password: form.querySelector('input').value,
-          persistent: $('#keep-browser').checked,
-        })
-      }
-    const revoke = box.querySelector('#revoke-browser')
-    if (revoke) revoke.onclick = () => save({ revoke: true })
-  } catch (e) {
-    box.textContent = e.message
-  }
-}
-async function pairBrowser(username) {
-  root.innerHTML = `<div class="login"><form>${brand}<h1>Quick sign-in</h1><p>Identify this browser for ${esc(username)}. Approval requires your full account credentials.</p><button class="primary">Identify this browser</button><div id="fingerprint" style="overflow-wrap:anywhere;margin:16px 0"></div><a href="/">Return to sign in</a></form></div>`
-  $('form').onsubmit = async (e) => {
-    e.preventDefault()
-    const r = await fetch(api + '?pair', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
-      body: JSON.stringify({ username }),
-    })
-    $('#fingerprint').textContent = r.ok
-      ? (await r.json()).fingerprint
-      : 'Unable to identify browser.'
-  }
-}
 function resetPassword(token) {
   root.innerHTML = `<div class="login"><form>${brand}<h1>Set a new password</h1><p>Use at least 5 characters. You will be signed out on every device.</p><label for="pass">New password</label><div class="pass"><input type="password" id="pass" required minlength="5" maxlength="128" autocomplete="new-password" placeholder="Enter new password"></div><label for="pass-again">Confirm new password</label><div class="pass"><input type="password" id="pass-again" required maxlength="128" autocomplete="new-password" placeholder="Enter it again"></div><button class="primary" type="submit">Save password ${i('arrow-right')}</button><a href="/">Return to sign in</a><small role="alert"></small></form></div>`
   icons()
@@ -1695,9 +1609,7 @@ addEventListener('hashchange', () => {
   openCaptured()
 })
 const resetting = location.hash.match(/^#reset=([a-f0-9]{64}\.[\w-]{43})$/)
-const pairing = location.hash.match(/^#pair=([a-z0-9@._%+-]{3,100})$/)
 if (resetting) resetPassword(resetting[1])
-else if (pairing) pairBrowser(pairing[1])
 else refresh()
 setInterval(() => {
   if (db && !document.hidden && !location.hash.startsWith('#authorize='))

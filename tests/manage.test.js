@@ -86,13 +86,4 @@ test('reset links, sign-up switch, deletion and admin history', async (t) => {
     ],
   )
   assert.ok(!JSON.stringify(view).includes('#reset='))
-
-  // The admin / admin shortcut can view the page but cannot manage anyone.
-  const device = cookie(await post('trust', { password }, owner))
-  const quick =
-    cookie(await post('login', { username: 'admin', password: 'admin' }, device)) +
-    '; ' +
-    device
-  assert.equal((await sync(quick)).status, 200)
-  assert.equal((await manage({ action: 'signups', open: false }, quick)).status, 403)
 })
