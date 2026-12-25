@@ -9,6 +9,7 @@ import { connections, bindConnections, authorize } from './connections.js'
 import { admin, bindAdmin } from './admin.js'
 import { bookmarklet, captured } from './capture.js'
 import { sky, ribbon } from './sky.js'
+import { routes } from './routes.js'
 import { marked } from 'marked'
 import purify from 'dompurify'
 import {
@@ -178,6 +179,7 @@ const pending = () =>
     .sort((a, b) => a.follow.localeCompare(b.follow))
 let db,
   page = 0,
+  wanted = 0,
   filter = 0,
   query = '',
   busy = false,
@@ -212,6 +214,13 @@ const post = (action, password) =>
   })
 const landingHash = () =>
   /^(#(video|how|features|assistant|questions))?$/.test(location.hash)
+const home = document.title
+const routePage = () => routes.indexOf(location.pathname.slice(1))
+// Change the address without loading the page again.
+function go(address, step = 'pushState') {
+  if (location.pathname + location.hash !== address)
+    history[step](null, '', address)
+}
 function remember(signedIn) {
   try {
     if (signedIn) localStorage.signedIn = 1
@@ -221,8 +230,10 @@ function remember(signedIn) {
 }
 // What a visitor without a session sees.
 function welcome() {
-  if (!landingHash()) return login('', location.hash === '#signup')
+  if (location.pathname !== '/' || !landingHash())
+    return login('', location.pathname === '/signup')
   remember(false)
+  document.title = home
   if ($('.landing')) return
   root.innerHTML = landingPage
   icons()
@@ -231,6 +242,10 @@ function welcome() {
 }
 function login(error = '', signup = false) {
   remember(false)
+  // Return to this page after signing in. Other links keep their # part.
+  if (routePage() > 0) wanted = routePage()
+  go((signup ? '/signup' : '/login') + (landingHash() ? '' : location.hash), 'replaceState')
+  document.title = (signup ? 'Create account' : 'Sign in') + ' · LetMeApply AI'
   epoch++
   db = null
   isAdmin = false
@@ -253,7 +268,10 @@ function login(error = '', signup = false) {
     $('#eye').ariaLabel = p.type === 'text' ? 'Hide password' : 'Show password'
     icons()
   }
-  $('#switch-account').onclick = () => login('', !signup)
+  $('#switch-account').onclick = () => {
+    go((signup ? '/login' : '/signup') + location.hash)
+    login('', !signup)
+  }
   $('form').onsubmit = async (e) => {
     e.preventDefault()
     $('.primary').disabled = true
@@ -1459,6 +1477,7 @@ async function operate(t) {
 }
 
 function render() {
+  document.title = pages[page] + ' · LetMeApply AI'
   document.body.classList.toggle('dark', db.workspace.theme === 'dark')
   root.innerHTML = `<aside>${brand}<nav>${[...pageOrder, ...(isAdmin ? [13] : [])].map((k) => `${{ 0: '<span class="group-label">Workspace</span>', 9: '<span class="group-label">Insights</span>', 12: '<span class="group-label">Settings</span>', 7: '<span class="group-label">Personal</span>', 13: '<span class="group-label">Owner</span>' }[k] || ''}<button class="${page === k ? 'active' : ''}" aria-label="${pages[k]}" data-action="page${k}">${i(nav[k])}<span>${pages[k]}</span></button>`).join('')}</nav><footer><div class="who"><b class="avatar">${esc(
     db.workspace.profile.name
@@ -1513,14 +1532,25 @@ async function refresh() {
     syncText('Synced', r.headers.get('X-Sync-Time') || Date.now())
     if (next.unchanged && page === 12) bindConnections()
     if (!next.unchanged) {
-      if (!db && location.hash === '#settings') page = 12
-      if (!db && location.hash === '#security') page = 5
-      if (!db && location.hash === '#admin' && isAdmin) page = 13
       if (!db) {
+        // Older links used #settings, #security and #admin.
+        page =
+          { '#settings': 12, '#security': 5, '#admin': 13 }[location.hash] ||
+          Math.max(routePage(), 0) ||
+          wanted
+        if (page === 13 && !isAdmin) page = 0
+        wanted = 0
         countView()
         remember(true)
-        if (location.hash === '#signin' || location.hash === '#signup' || landingHash())
-          history.replaceState(null, '', location.pathname)
+        if (location.hash.startsWith('#authorize='))
+          go('/ai-connections' + location.hash, 'replaceState')
+        else
+          go(
+            '/' +
+              routes[page] +
+              (location.hash.startsWith('#add=') ? location.hash : ''),
+            'replaceState',
+          )
       }
       db = next
       if (location.hash.startsWith('#authorize=')) {
@@ -1556,6 +1586,12 @@ document.onclick = async (e) => {
     e.preventDefault()
     return operate(op)
   }
+  const link = e.target.closest('a[href="/login"],a[href="/signup"],a.home')
+  if (link && !db && !(e.ctrlKey || e.metaKey || e.shiftKey)) {
+    e.preventDefault()
+    go(link.getAttribute('href'))
+    return welcome()
+  }
   const t = e.target.closest('[data-action],[data-job]')
   if (!t) return
   e.preventDefault()
@@ -1566,7 +1602,10 @@ document.onclick = async (e) => {
   if (a === 'save') return saveStatus($('#stage').value)
   if (a === 'logout') {
     const r = await post('logout')
-    if (r.ok) login()
+    if (r.ok) {
+      login()
+      wanted = 0
+    }
     return
   }
   if (a === 'menu') return $('aside').classList.toggle('open')
@@ -1587,12 +1626,7 @@ document.onclick = async (e) => {
   }
   countView()
   render()
-  history.replaceState(
-    null,
-    '',
-    { 12: '#settings', 5: '#security', 13: '#admin' }[page] ||
-      location.pathname,
-  )
+  go('/' + routes[page])
   window.scrollTo(0, 0)
 }
 modal.oncancel = (e) => {
@@ -1644,6 +1678,23 @@ addEventListener('hashchange', () => {
   if (location.hash.startsWith('#reset=')) return location.reload()
   if (!db) return welcome()
   openCaptured()
+})
+// Back and Forward in the browser.
+addEventListener('popstate', () => {
+  if (/^#(reset|add|authorize)=/.test(location.hash)) return
+  if (!db) return busy || welcome()
+  // Stay here while something is being saved.
+  if (saving || savingForm || changingPassword) return go('/' + routes[page])
+  const next = routePage()
+  if (next === page && !modal.open) return
+  page = next < 0 || (next === 13 && !isAdmin) ? 0 : next
+  modal.close()
+  query = ''
+  filter = 0
+  go('/' + routes[page], 'replaceState')
+  countView()
+  render()
+  window.scrollTo(0, 0)
 })
 const resetting = location.hash.match(/^#reset=([a-f0-9]{64}\.[\w-]{43})$/)
 if (resetting) {

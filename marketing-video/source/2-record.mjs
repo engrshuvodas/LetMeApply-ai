@@ -27,7 +27,7 @@ const mark = async (name, loc) => { rects[name] = await loc.first().boundingBox(
 const settle = (ms = 700) => p.waitForTimeout(ms)
 const nav = async (name) => { await p.locator('nav button', { hasText: new RegExp('^\\s*' + name) }).first().click(); await p.mouse.move(700, 5); await settle() }
 
-await p.goto(url + '/#signin')
+await p.goto(url + '/#settings')
 await p.locator('#switch-account').click()
 await p.fill('#username', 'alex-demo')
 await p.fill('#pass', randomBytes(9).toString('hex'))

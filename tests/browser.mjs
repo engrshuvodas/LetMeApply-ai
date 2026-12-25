@@ -3,11 +3,13 @@ import { createHash, randomBytes } from 'node:crypto'
 import assert from 'node:assert/strict'
 import app from '../api/index.js'
 import express from 'express'
+import { addresses } from '../src/routes.js'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 const url = process.env.LIVE_TEST_URL || 'http://127.0.0.1:4198'
 const local = !process.env.LIVE_TEST_URL
 app.use(express.static('dist'))
+app.get(addresses, (req, res) => res.sendFile('index.html', { root: 'dist' }))
 const server = local ? app.listen(4198, '127.0.0.1') : null
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 try {

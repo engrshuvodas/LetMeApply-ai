@@ -95,7 +95,7 @@ export async function authorize() {
     box.innerHTML =
       '<h2>Connection unavailable</h2><p>' +
       esc(e.message) +
-      '</p><a href="/">Return to dashboard</a>'
+      '</p><a href="/dashboard">Return to dashboard</a>'
   }
   try {
     const info = await request('request', { ticket })

@@ -3,5 +3,9 @@ let known = false
 try {
   known = !!localStorage.signedIn
 } catch {}
-if (known || !/^(#(video|how|features|assistant|questions))?$/.test(location.hash))
+if (
+  known ||
+  location.pathname !== '/' ||
+  !/^(#(video|how|features|assistant|questions))?$/.test(location.hash)
+)
   document.documentElement.classList.add('wait')
