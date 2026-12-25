@@ -33,7 +33,22 @@
 .member :is(ul,ol){list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;scrollbar-width:thin}
 .member li{display:flex;justify-content:space-between;gap:12px;padding:6px 6px 6px 0;font-size:12px;border-bottom:1px solid var(--line)}
 .member li time{color:var(--muted);white-space:nowrap;font-size:11px}
-.member .more>button{justify-self:start;padding:9px 18px;border-radius:22px;font-size:12px;font-weight:600}
+.manage{display:flex;flex-wrap:wrap;gap:10px}
+.manage button,#signup-toggle{padding:9px 18px;border-radius:22px;font-size:12px;font-weight:600}
+.manage .plain{border:1px solid var(--line);background:var(--field);color:var(--ink)}
+.manage input{flex:1;min-width:0;max-width:520px;padding:9px 14px;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:22px;background:var(--field);color:var(--ink)}
+.manage-panel{display:grid;gap:10px}
+.manage-panel:empty{display:none}
+.manage-panel strong{overflow-wrap:anywhere}
+.admin-ui .problem{color:#a92c45;font-weight:600}
+.dark .admin-ui .problem{color:#ffb3c0}
+.admin-tools .grow{flex:1;min-width:180px}
+.admin-tools .grow p{margin-top:4px}
+#admin-history{list-style:none;margin:12px 0 0;padding:0;max-height:300px;overflow:auto;scrollbar-width:thin}
+#admin-history li{display:flex;justify-content:space-between;gap:12px;padding:9px 6px 9px 0;font-size:12px;border-top:1px solid var(--line)}
+#admin-history b{overflow-wrap:anywhere}
+#admin-history small{display:block;font-size:11px;color:var(--muted)}
+#admin-history time{white-space:nowrap;font-size:11px;color:var(--muted)}
 .member .remove{color:#a92c45;border:1px solid #d9365466;background:#d936541a}
 .dark .member .remove{color:#ffb3c0}
 @media(max-width:1100px){.member .used{grid-template-columns:1fr}}

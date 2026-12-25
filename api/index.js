@@ -13,6 +13,13 @@ import {
   members,
   block,
   isAdmin,
+  removeAccount,
+  startReset,
+  findReset,
+  signupsOpen,
+  setSignups,
+  adminHistory,
+  recordAdmin,
   digest,
   save,
   load,
@@ -65,6 +72,7 @@ const limit = rateLimit({
       'register',
       'password',
       'username',
+      'reset',
       'trust',
       'pair',
       'challenge',
@@ -131,6 +139,28 @@ app.all(
           60,
         ),
       })
+    }
+    if (post && has('reset')) {
+      const a = await findReset(b.token)
+      if (!a)
+        return res.status(400).json({
+          error: 'This link has expired or was already used. Ask for a new one.',
+        })
+      if (
+        typeof b.password !== 'string' ||
+        b.password.trim().length < 5 ||
+        b.password.length > 128 ||
+        (a.u.username === 'admin' && b.password === 'admin')
+      )
+        throw new Invalid('Choose a different 5–128 character password.')
+      a.u.password = await encode(b.password)
+      delete a.u.reset
+      delete a.u.trustedBrowser
+      a.u.session = nonce()
+      a.u.grants = []
+      track(a.u, 'Reset password')
+      await a.commit()
+      return res.json({ username: a.u.username })
     }
     if (post && (has('login') || has('register'))) {
       const name = String(b.username || '')
@@ -210,6 +240,10 @@ app.all(
         // admin / admin is reserved for approved browsers, so it could never sign in here.
         if (name === 'admin' && b.password === 'admin')
           return res.status(400).json({ error: 'Choose a different password.' })
+        if (!(await signupsOpen()))
+          return res
+            .status(403)
+            .json({ error: 'New accounts are paused. Please try again later.' })
         if (await nameTaken(name))
           return res.status(409).json({ error: 'Choose a different username.' })
         u = newUser(name, await encode(b.password))
@@ -251,15 +285,55 @@ app.all(
     if (admin) res.set('X-Admin', '1')
     if (has('admin')) {
       if (!admin) return res.sendStatus(403)
-      if (!post) return res.json(await members())
-      if (typeof b.blocked !== 'boolean') return res.sendStatus(400)
+      if (!post) {
+        const [list, signups, history] = await Promise.all([
+          members(),
+          signupsOpen(),
+          adminHistory(),
+        ])
+        return res.json({ ...list, signups, history })
+      }
+      // Quick sign-in is a convenience for one browser, not enough to manage other people.
+      if (ticket.device)
+        return res.status(403).json({
+          error: 'Sign in with your full password to manage users.',
+        })
+      const { action } = b
+      const log = (what, target = '') =>
+        recordAdmin({ admin: u.username, what, target })
+      if (action === 'signups') {
+        if (typeof b.open !== 'boolean') return res.sendStatus(400)
+        await log(b.open ? 'Opened new accounts' : 'Paused new accounts')
+        await setSignups(b.open)
+        return res.json({ signups: b.open, history: await adminHistory() })
+      }
+      if (!['block', 'restore', 'reset', 'delete'].includes(action))
+        return res.sendStatus(400)
       if (isAdmin(b.id))
-        throw new Invalid('An admin account cannot be blocked.')
+        throw new Invalid('An admin account cannot be changed here.')
       const target = await account(String(b.id))
       if (!target) return res.status(404).json({ error: 'User not found.' })
-      block(target.u, b.blocked)
-      await target.commit()
-      return res.json({ blocked: target.u.blocked || null })
+      const name = target.u.username
+      const result = {}
+      if (action === 'delete') {
+        if (b.confirm !== name)
+          throw new Invalid('Type the exact username to delete the account.')
+        await log('Deleted account', name)
+        await removeAccount(target)
+        result.deleted = true
+      } else if (action === 'reset') {
+        if (target.u.blocked) throw new Invalid('Restore access first.')
+        await log('Created a password reset link', name)
+        result.link = startReset(target)
+        await target.commit()
+      } else {
+        const blocked = action === 'block'
+        await log(blocked ? 'Removed access' : 'Restored access', name)
+        block(target.u, blocked)
+        await target.commit()
+        result.blocked = target.u.blocked || null
+      }
+      return res.json({ ...result, history: await adminHistory() })
     }
     const here =
       active(trusted) &&
@@ -368,6 +442,7 @@ app.all(
         track(u, 'Changed password')
         u.password = await encode(b.newPassword)
         delete u.trustedBrowser
+        delete u.reset
         u.session = nonce()
         u.grants = []
         await a.commit()

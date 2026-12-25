@@ -36,11 +36,11 @@ test('only the admin sees usage and can remove or restore access', async (t) => 
   assert.equal((await get('admin', user)).status, 403)
   const own = digest('engrshuvodas')
   assert.equal(
-    (await post('admin', { id: own, blocked: true }, user)).status,
+    (await post('admin', { id: own, action: 'block' }, user)).status,
     403,
   )
   assert.equal(
-    (await post('admin', { id: own, blocked: true }, owner)).status,
+    (await post('admin', { id: own, action: 'block' }, owner)).status,
     400,
   )
   const { version } = await synced.json()
@@ -76,7 +76,7 @@ test('only the admin sees usage and can remove or restore access', async (t) => 
     seen.events.map((e) => e.what),
     ['Signed in', 'Added an application', 'Created account'],
   )
-  assert.equal((await post('admin', { id, blocked: true }, owner)).status, 200)
+  assert.equal((await post('admin', { id, action: 'block' }, owner)).status, 200)
   assert.equal((await get('sync', user)).status, 401)
   assert.equal(
     (await post('login', { username: 'member', password })).status,
@@ -87,7 +87,7 @@ test('only the admin sees usage and can remove or restore access', async (t) => 
       .status,
     401,
   )
-  assert.equal((await post('admin', { id, blocked: false }, owner)).status, 200)
+  assert.equal((await post('admin', { id, action: 'restore' }, owner)).status, 200)
   const again = await post('login', { username: 'member', password })
   assert.equal(again.status, 200)
   assert.equal(

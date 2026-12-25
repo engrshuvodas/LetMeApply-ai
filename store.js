@@ -1,4 +1,4 @@
-import { get, put, head, list, BlobPreconditionFailedError } from '@vercel/blob'
+import { get, put, head, list, del, BlobPreconditionFailedError } from '@vercel/blob'
 import {
   createHash,
   createHmac,
@@ -208,8 +208,10 @@ export async function nameTaken(name, id) {
   return (!!link && link.value.id !== id) || !!(await account(digest(name)))
 }
 export async function rename(a, name) {
-  if (digest(name) !== a.id && !(await load(alias(name))))
-    await save(alias(name), { id: a.id })
+  if (digest(name) !== a.id) {
+    if (!(await load(alias(name)))) await save(alias(name), { id: a.id })
+    a.u.aliases = [...new Set([...(a.u.aliases || []), name])]
+  }
   a.u.username = name
   await a.commit()
 }
@@ -257,4 +259,66 @@ export function block(u, blocked) {
   u.session = nonce()
   u.grants = []
   delete u.trustedBrowser
+  delete u.reset
+}
+async function removeFiles(paths) {
+  if (!process.env.VERCEL) for (const p of paths) memory.delete(p)
+  else if (paths.length) await del(paths)
+}
+export async function removeAccount(a) {
+  // Close the account first so nothing is written while its files go away.
+  // The record goes last: if a step fails, the deletion can be repeated.
+  block(a.u, true)
+  await a.commit()
+  const prefix = 'documents/' + a.id + '/'
+  if (!process.env.VERCEL)
+    await removeFiles([...memory.keys()].filter((p) => p.startsWith(prefix)))
+  else
+    for (;;) {
+      const { blobs } = await list({ prefix, limit: 500 })
+      if (!blobs.length) break
+      await removeFiles(blobs.map((b) => b.pathname))
+    }
+  const names = new Set([...(a.u.aliases || []), a.u.username])
+  await removeFiles(
+    [...names].filter((n) => digest(n) !== a.id).map((n) => alias(n)),
+  )
+  await removeFiles(['accounts/' + a.id + '.json'])
+}
+// A reset link works once, for a day. Only a digest of its secret is stored.
+export function startReset(a) {
+  const secret = nonce()
+  a.u.reset = { key: digest(secret), end: Date.now() + 86400000 }
+  return origin + '/#reset=' + a.id + '.' + secret
+}
+export async function findReset(token) {
+  const [id, secret] = String(token).split('.')
+  if (!secret) return
+  const a = await account(id)
+  const r = a?.u.reset
+  if (r && !a.u.blocked && r.end > Date.now() && r.key === digest(secret))
+    return a
+}
+const settingsPath = 'admin/settings.json',
+  historyPath = 'admin/history.json'
+export const signupsOpen = async () =>
+  (await load(settingsPath))?.value.signups !== false
+export async function setSignups(signups) {
+  const old = await load(settingsPath, true)
+  await save(settingsPath, { ...old?.value, signups }, old?.etag)
+}
+export const adminHistory = async () => (await load(historyPath))?.value || []
+export async function recordAdmin(entry) {
+  for (let n = 0; ; n++) {
+    const old = await load(historyPath, true)
+    const next = [
+      { at: new Date().toISOString(), ...entry },
+      ...(old?.value || []),
+    ].slice(0, 200)
+    try {
+      return await save(historyPath, next, old?.etag)
+    } catch (e) {
+      if (!(e instanceof Conflict) || n === 3) throw e
+    }
+  }
 }

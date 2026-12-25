@@ -1613,8 +1613,48 @@ async function pairBrowser(username) {
       : 'Unable to identify browser.'
   }
 }
+function resetPassword(token) {
+  root.innerHTML = `<div class="login"><form>${brand}<h1>Set a new password</h1><p>Use at least 5 characters. You will be signed out on every device.</p><label for="pass">New password</label><div class="pass"><input type="password" id="pass" required minlength="5" maxlength="128" autocomplete="new-password" placeholder="Enter new password"></div><label for="pass-again">Confirm new password</label><div class="pass"><input type="password" id="pass-again" required maxlength="128" autocomplete="new-password" placeholder="Enter it again"></div><button class="primary" type="submit">Save password ${i('arrow-right')}</button><a href="/">Return to sign in</a><small role="alert"></small></form></div>`
+  icons()
+  $('form').onsubmit = async (e) => {
+    e.preventDefault()
+    const password = $('#pass').value
+    if (password !== $('#pass-again').value) {
+      $('small').textContent = 'The passwords do not match.'
+      return
+    }
+    $('.primary').disabled = true
+    try {
+      const r = await fetch(api + '?reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
+        body: JSON.stringify({ token, password }),
+      })
+      if (r.ok) {
+        const { username } = await r.json()
+        history.replaceState(null, '', location.pathname)
+        login('Password changed. Sign in with your new password.')
+        $('.login small').style.color = 'var(--green)'
+        $('#username').value = username
+        return
+      }
+      $('small').textContent =
+        r.status === 429
+          ? 'Too many attempts. Try again in 10 minutes.'
+          : (await r.json()).error || 'Could not change the password.'
+    } catch {
+      $('small').textContent = 'Connection failed. Please retry.'
+    }
+    if ($('.primary')) $('.primary').disabled = false
+  }
+}
+addEventListener('hashchange', () => {
+  if (location.hash.startsWith('#reset=')) location.reload()
+})
+const resetting = location.hash.match(/^#reset=([a-f0-9]{64}\.[\w-]{43})$/)
 const pairing = location.hash.match(/^#pair=([a-z0-9@._%+-]{3,100})$/)
-if (pairing) pairBrowser(pairing[1])
+if (resetting) resetPassword(resetting[1])
+else if (pairing) pairBrowser(pairing[1])
 else refresh()
 setInterval(() => {
   if (db && !document.hidden && !location.hash.startsWith('#authorize='))

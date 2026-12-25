@@ -41,9 +41,10 @@ function member(u) {
   return `<details class="member" data-id="${esc(u.id)}"><summary><b class="avatar" style="--h:${(u.username.charCodeAt(0) * 43 + u.username.length * 27) % 360}">${esc(u.username.slice(0, 2).toUpperCase())}</b><span class="name"><strong>${esc(u.username)}</strong><small>${u.admin ? 'Admin · ' : ''}${plural(u.applications, 'application')} · ${plural(u.documents, 'document')} · ${plural(u.aiApps, 'AI app')}</small></span><span class="seen"><small>Last used</small>${time(u.lastSeen)}</span><span class="seen logins"><small>Sign-ins</small>${u.logins}</span>${state}</summary>
  <div class="more"><dl><div><dt>Joined</dt><dd>${time(u.created)}</dd></div><div><dt>Last sign-in</dt><dd>${time(u.lastLogin)}</dd></div><div><dt>Last used</dt><dd>${time(u.lastSeen)}</dd></div>${u.blocked ? `<div><dt>Access removed</dt><dd>${time(u.blocked)}</dd></div>` : ''}</dl>
  <div class="used">${counts('Actions', u.features)}${counts('Pages opened', u.pages)}<div><h3>Recent activity</h3>${u.events.length ? '<ol>' + u.events.map((e) => `<li><span>${esc(e.what)}</span><time>${time(e.at)}</time></li>`).join('') + '</ol>' : '<p>Nothing recorded yet.</p>'}</div></div>
- ${u.admin ? '<p>Admin access cannot be removed here.</p>' : `<button type="button" class="${u.blocked ? 'primary' : 'remove'}" data-block="${u.blocked ? '' : '1'}">${u.blocked ? 'Restore access' : 'Remove access'}</button>`}</div></details>`
+ ${u.admin ? '<p>Admin accounts cannot be changed here.</p>' : `<div class="manage">${u.blocked ? '<button type="button" class="primary" data-act="restore">Restore access</button>' : '<button type="button" class="plain" data-act="reset">Password reset link</button><button type="button" class="remove" data-act="block">Remove access</button>'}<button type="button" class="remove" data-act="ask-delete">Delete account</button></div><div class="manage-panel" role="status"></div>`}</div></details>`
 }
-function paint(box, { users, total }) {
+function paint(box, state) {
+  const { users, total } = state
   const today = dayKey()
   const cards = [
     ['Total users', total],
@@ -69,7 +70,52 @@ function paint(box, { users, total }) {
    )
    .join(
      '',
-   )}</select><button type="button" id="member-refresh">Refresh</button></div><div id="admin-notice" role="status"></div><div id="members"></div>${total > users.length ? `<p>Showing the ${users.length} most recently changed of ${total} users.</p>` : ''}</section>`
+   )}</select><button type="button" id="member-refresh">Refresh</button></div><div id="admin-notice" role="status"></div><div id="members"></div>${total > users.length ? `<p>Showing the ${users.length} most recently changed of ${total} users.</p>` : ''}</section>
+ <section class="pad"><div class="admin-tools"><div class="grow"><h2>New accounts</h2><p id="signup-state"></p></div><button type="button" id="signup-toggle"></button></div></section>
+ <section class="pad"><h2>Admin history</h2><ol id="admin-history"></ol></section>`
+  const showHistory = () => {
+    box.querySelector('#admin-history').innerHTML =
+      state.history
+        .map(
+          (e) =>
+            `<li><span>${esc(e.what)}${e.target ? ' · <b>' + esc(e.target) + '</b>' : ''}<small>by ${esc(e.admin)}</small></span><time>${time(e.at)}</time></li>`,
+        )
+        .join('') || '<li>No admin actions yet.</li>'
+  }
+  const send = async (body) => {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
+      body: JSON.stringify(body),
+    })
+    const result = await r.json().catch(() => ({}))
+    if (!r.ok) throw Error(result.error || 'Could not complete this action.')
+    state.history = result.history
+    return result
+  }
+  const toggle = box.querySelector('#signup-toggle')
+  const showSignups = () => {
+    box.querySelector('#signup-state').textContent = state.signups
+      ? 'Open. Anyone can create an account and start right away.'
+      : 'Paused. Existing users can still sign in.'
+    toggle.textContent = state.signups ? 'Pause new accounts' : 'Open new accounts'
+  }
+  toggle.onclick = async () => {
+    toggle.disabled = true
+    try {
+      state.signups = (
+        await send({ action: 'signups', open: !state.signups })
+      ).signups
+      showSignups()
+      showHistory()
+    } catch (err) {
+      box.querySelector('#signup-state').textContent = err.message
+    } finally {
+      toggle.disabled = false
+    }
+  }
+  showSignups()
+  showHistory()
   const list = box.querySelector('#members')
   const show = () => {
     const found = users
@@ -92,14 +138,36 @@ function paint(box, { users, total }) {
     show()
   }
   box.querySelector('#member-refresh').onclick = () => bindAdmin()
+  const done = (text) => {
+    paint(box, state)
+    box.querySelector('#admin-notice').textContent = text
+  }
   list.onclick = async (e) => {
-    const button = e.target.closest('[data-block]')
+    const button = e.target.closest('[data-act]')
     if (!button) return
-    const id = button.closest('.member').dataset.id
-    const user = users.find((u) => u.id === id)
-    const blocked = !!button.dataset.block
+    const act = button.dataset.act
+    const row = button.closest('.member')
+    const panel = row.querySelector('.manage-panel')
+    const user = users.find((u) => u.id === row.dataset.id)
+    const id = user.id
+    if (act === 'copy') {
+      const field = panel.querySelector('input')
+      try {
+        await navigator.clipboard.writeText(field.value)
+        button.textContent = 'Copied'
+      } catch {
+        field.select()
+        button.textContent = 'Press Ctrl+C'
+      }
+      return
+    }
+    if (act === 'ask-delete') {
+      panel.innerHTML = `<p>This permanently deletes the account, its applications and documents. It cannot be undone. Type <strong>${esc(user.username)}</strong> to confirm.</p><div class="manage"><input aria-label="Username to delete" autocomplete="off"><button type="button" class="remove" data-act="delete">Delete permanently</button></div>`
+      panel.querySelector('input').focus()
+      return
+    }
     if (
-      blocked &&
+      act === 'block' &&
       !confirm(
         'Remove access for ' +
           user.username +
@@ -107,26 +175,38 @@ function paint(box, { users, total }) {
       )
     )
       return
+    const confirmName = act === 'delete' ? panel.querySelector('input').value.trim() : undefined
     button.disabled = true
-    const notice = box.querySelector('#admin-notice')
     try {
-      const r = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
-        body: JSON.stringify({ id, blocked }),
-      })
-      const result = await r.json().catch(() => ({}))
-      if (!r.ok) throw Error(result.error || 'Could not change access.')
+      if (act === 'delete' && confirmName !== user.username)
+        throw Error('The username does not match.')
+      const result = await send({ action: act, id, confirm: confirmName })
+      if (act === 'reset') {
+        panel.innerHTML = `<p>Send this link to ${esc(user.username)} privately. It works once and expires in 24 hours. Anyone with the link can set the password. A newer link replaces it.</p><div class="manage"><input readonly aria-label="Password reset link" value="${esc(result.link)}"><button type="button" class="primary" data-act="copy">Copy link</button></div>`
+        button.disabled = false
+        showHistory()
+        return
+      }
+      if (act === 'delete') {
+        users.splice(users.indexOf(user), 1)
+        state.total--
+        return done('Deleted ' + user.username + '.')
+      }
       user.blocked = result.blocked
-      if (blocked) user.aiApps = 0
-      paint(box, { users, total })
-      box.querySelector('#admin-notice').textContent =
-        (blocked ? 'Access removed for ' : 'Access restored for ') +
-        user.username +
-        '.'
+      if (act === 'block') user.aiApps = 0
+      done(
+        (act === 'block' ? 'Access removed for ' : 'Access restored for ') +
+          user.username +
+          '.',
+      )
     } catch (err) {
-      notice.textContent = err.message
       button.disabled = false
+      const old = panel.querySelector('.problem')
+      if (old) old.remove()
+      const p = document.createElement('p')
+      p.className = 'problem'
+      p.textContent = err.message
+      panel.append(p)
     }
   }
   show()
