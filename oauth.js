@@ -191,7 +191,7 @@ export const auth = mcpAuthRouter({
   provider,
   issuerUrl: new URL(origin),
   resourceServerUrl: new URL(resource),
-  resourceName: 'Mission Hired',
+  resourceName: 'LetMeApply AI',
   scopesSupported: scopes,
   clientRegistrationOptions: { clientSecretExpirySeconds: 0 },
 })

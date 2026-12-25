@@ -70,7 +70,7 @@ app.all(
       has = (k) => Object.hasOwn(q, k),
       b = req.body || {}
     if (!post && req.method !== 'GET') return res.sendStatus(405)
-    if (post && (req.get('X-Mission') !== '1' || !req.is('application/json')))
+    if (post && (req.get('X-LetMeApply') !== '1' || !req.is('application/json')))
       return res.sendStatus(403)
     const cookie = (v, age = 43200000) =>
       res.cookie('mh', v, {

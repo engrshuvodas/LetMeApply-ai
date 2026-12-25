@@ -10,7 +10,7 @@ test('quick sign-in requires an approved browser and is revocable', async (t) =>
   const post = (action, body, cookie = '') =>
     fetch(api + action, {
       method: 'POST',
-      headers: { 'X-Mission': '1', 'Content-Type': 'application/json', cookie },
+      headers: { 'X-LetMeApply': '1', 'Content-Type': 'application/json', cookie },
       body: JSON.stringify(body),
     })
   const cookie = (r) => r.headers.get('set-cookie').split(';')[0]

@@ -98,7 +98,7 @@ const $ = (s) => document.querySelector(s),
 root.insertAdjacentHTML('beforebegin', sky)
 const i = (name) => '<i data-lucide="' + name + '"></i>'
 const brand =
-  '<div class="brand">' + i('compass') + '<span>Mission Hired</span></div>'
+  '<div class="brand">' + i('compass') + '<span>LetMeApply AI</span></div>'
 const esc = (s) =>
   String(s)
     .replaceAll('&', '&amp;')
@@ -178,7 +178,7 @@ let db,
 const post = (action, password) =>
   fetch(api + '?' + action, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Mission': '1' },
+    headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
     body: JSON.stringify({ password, username: $('#username')?.value }),
   })
 function login(error = '', signup = false) {
@@ -373,7 +373,7 @@ async function saveStatus(value) {
   try {
     const r = await fetch(api + '?status', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Mission': '1' },
+      headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
       body: JSON.stringify({
         id,
         status: value,
@@ -631,7 +631,7 @@ function bindSettings() {
     try {
       const r = await fetch(api + '?password', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Mission': '1' },
+        headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
         body: JSON.stringify(values),
       })
       const result = await r.json()
@@ -758,7 +758,7 @@ async function write(kind, id, values, version = db.version) {
   try {
     const r = await fetch(api + '?write', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Mission': '1' },
+      headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
       body: JSON.stringify({ kind, id, values, version }),
     })
     if (turn !== epoch) return
@@ -995,9 +995,9 @@ function calendar(id) {
   const text = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Mission Hired//EN',
+    'PRODID:-//LetMeApply AI//EN',
     'BEGIN:VEVENT',
-    'UID:' + id + '@mission-hired',
+    'UID:' + id + '@letmeapply-ai',
     'DTSTAMP:' + date(new Date()),
     'DTSTART:' + date(start),
     'DTEND:' + date(new Date(+start + (v ? 60 : 15) * 60000)),
@@ -1013,7 +1013,7 @@ function calendar(id) {
     '',
   ].join('\r\n')
   const a = document.createElement('a')
-  a.download = 'mission-hired-' + id + '.ics'
+  a.download = 'letmeapply-ai-' + id + '.ics'
   a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }))
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 5000)
@@ -1495,7 +1495,7 @@ async function showTrust() {
       try {
         const response = await fetch(api + '?trust', {
           method: 'POST',
-          headers: { 'X-Mission': '1', 'Content-Type': 'application/json' },
+          headers: { 'X-LetMeApply': '1', 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         })
         const result = await response.json()
@@ -1529,7 +1529,7 @@ async function pairBrowser(username) {
     e.preventDefault()
     const r = await fetch(api + '?pair', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Mission': '1' },
+      headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
       body: JSON.stringify({ username }),
     })
     $('#fingerprint').textContent = r.ok

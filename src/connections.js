@@ -17,7 +17,7 @@ async function request(key, data) {
     data
       ? {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Mission': '1' },
+          headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
           body: JSON.stringify(data),
         }
       : { cache: 'no-store' },
@@ -33,14 +33,14 @@ export function connections() {
  </section><div class="clients">
  <section class="pad"><div class="client-title"><b class="glyph">&gt;_</b><h2>Codex</h2></div>
  <p>Use your tracker from Codex on your computer.</p>
- <details><summary>Set up Codex</summary><ol><li>Open Settings → MCP servers in Codex.</li><li>Add a Streamable HTTP server named <strong>mission-hired</strong>. Paste the URL above and save.</li><li>Choose Log in. Review the local callback and approve access in Mission Hired.</li></ol>
- <p>Or run these commands in Codex CLI</p><pre>codex mcp add mission-hired --url ${esc(endpoint)}
-codex mcp login mission-hired</pre><a href="https://developers.openai.com/codex/mcp/" target="_blank" rel="noopener">Codex instructions ↗</a></details></section>
+ <details><summary>Set up Codex</summary><ol><li>Open Settings → MCP servers in Codex.</li><li>Add a Streamable HTTP server named <strong>letmeapply-ai</strong>. Paste the URL above and save.</li><li>Choose Log in. Review the local callback and approve access in LetMeApply AI.</li></ol>
+ <p>Or run these commands in Codex CLI</p><pre>codex mcp add letmeapply-ai --url ${esc(endpoint)}
+codex mcp login letmeapply-ai</pre><a href="https://developers.openai.com/codex/mcp/" target="_blank" rel="noopener">Codex instructions ↗</a></details></section>
  <section class="pad"><div class="client-title"><b class="glyph clay">✳</b><h2>Claude</h2></div>
  <p>Bring your applications into a Claude conversation.</p>
- <details><summary>Set up Claude</summary><ol><li>Open Claude → Settings → Connectors.</li><li>Choose Add → Add custom connector. Name it Mission Hired and paste the URL above.</li><li>Click Connect and approve the access you want. Team accounts may need an admin.</li></ol><a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Open Claude connectors ↗</a></details></section></div>
+ <details><summary>Set up Claude</summary><ol><li>Open Claude → Settings → Connectors.</li><li>Choose Add → Add custom connector. Name it LetMeApply AI and paste the URL above.</li><li>Click Connect and approve the access you want. Team accounts may need an admin.</li></ol><a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Open Claude connectors ↗</a></details></section></div>
  <section class="pad"><div class="client-title"><h2>Connected apps</h2><button id="recheck">Refresh</button></div><div id="grants" aria-live="polite">Checking your account…</div>
- <p>To test, ask your assistant to list your Mission Hired applications. These tools don’t submit forms or control Chrome.</p></section></div>`
+ <p>To test, ask your assistant to list your LetMeApply AI applications. These tools don’t submit forms or control Chrome.</p></section></div>`
 }
 export async function bindConnections() {
   const panel = document.querySelector('#grants')
@@ -98,7 +98,7 @@ export async function authorize() {
   }
   try {
     const info = await request('request', { ticket })
-    box.innerHTML = `<div class="eyeline">MISSION HIRED · ${esc(info.username)}</div><h2>Allow access to your workspace?</h2><p><b>${esc(info.name)}</b> · ${esc(info.provider)}</p><p>The app supplies its own name. Only allow a connection you started. Check the return address.</p><code>${esc(info.redirect)}</code>
+    box.innerHTML = `<div class="eyeline">LETMEAPPLY AI · ${esc(info.username)}</div><h2>Allow access to your workspace?</h2><p><b>${esc(info.name)}</b> · ${esc(info.provider)}</p><p>The app supplies its own name. Only allow a connection you started. Check the return address.</p><code>${esc(info.redirect)}</code>
  ${info.scopes.map((s) => `<label><input type="checkbox" value="${s}" ${s === 'read' ? 'checked disabled' : ''}>${descriptions[s]}</label>`).join('')}
  <p>You can disconnect this app under Settings → AI Connections.</p>
  <div class="client-title"><button id="deny">Cancel</button><button class="primary" id="allow">Allow access</button></div>`

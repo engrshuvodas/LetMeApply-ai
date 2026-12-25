@@ -1,7 +1,7 @@
 // The private key stays non-exportable in this browser profile. Only the public key is registered.
 function keyStore(value) {
   return new Promise((resolve, reject) => {
-    const opening = indexedDB.open('mission-hired-quick', 1)
+    const opening = indexedDB.open('letmeapply-ai-quick', 1)
     opening.onupgradeneeded = () => opening.result.createObjectStore('keys')
     opening.onerror = () => reject(opening.error)
     opening.onsuccess = () => {
@@ -24,7 +24,7 @@ const encode = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)))
 const post = (action, data) =>
   fetch('/api/dashboard?' + action, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Mission': '1' },
+    headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
     body: JSON.stringify(data),
   })
 export async function bindBrowser({ id, keyId }) {

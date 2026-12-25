@@ -25,7 +25,7 @@ export async function mcp(req, res) {
   }
   if (req.method !== 'POST') return res.set('Allow', 'POST').sendStatus(405)
   const { a, g } = session
-  const server = new McpServer({ name: 'mission-hired', version: '1.0.0' })
+  const server = new McpServer({ name: 'letmeapply-ai', version: '1.0.0' })
   const tool = (name, description, inputSchema, run, write = false) =>
     server.registerTool(
       name,
@@ -121,7 +121,7 @@ export async function mcp(req, res) {
             {
               type: 'resource',
               resource: {
-                uri: 'mission://resume/' + d.id,
+                uri: 'letmeapply://resume/' + d.id,
                 mimeType: 'application/pdf',
                 blob: pdf.value,
               },

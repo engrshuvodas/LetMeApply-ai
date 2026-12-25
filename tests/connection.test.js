@@ -19,7 +19,7 @@ test('MCP discovery, consent, PKCE, per-user writes, rotation and disconnect', a
       method: 'POST',
       headers: {
         cookie,
-        'X-Mission': '1',
+        'X-LetMeApply': '1',
         'Content-Type': 'application/json',
         ...headers,
       },
