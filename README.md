@@ -158,22 +158,11 @@ Visualize your job search activity and identify applications that require attent
 
 ## Product Preview
 
-<!--
-Upload sanitized product screenshots to:
-
-assets/screenshots/dashboard.webp
-assets/screenshots/applications.webp
-assets/screenshots/ai-connections.webp
-
-Then uncomment the following image blocks.
--->
-
-<!--
 <div align="center">
 
 ### Intelligent Career Dashboard
 
-<img src="assets/screenshots/dashboard.webp" width="100%" alt="LetMeApply AI AI job application tracking dashboard with career analytics">
+<img src="assets/screenshots/dashboard.webp" width="100%" alt="LetMeApply AI job application tracking dashboard with career analytics">
 
 ### Job Application Management
 
@@ -183,8 +172,9 @@ Then uncomment the following image blocks.
 
 <img src="assets/screenshots/ai-connections.webp" width="100%" alt="LetMeApply AI MCP integration with Codex and Claude AI assistants">
 
+<sub>Screenshots use demo data.</sub>
+
 </div>
--->
 
 <div align="center">
 
