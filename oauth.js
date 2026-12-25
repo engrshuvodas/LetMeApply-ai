@@ -17,6 +17,7 @@ import {
   save,
   load,
 } from './store.js'
+import { track } from './usage.js'
 const scopes = ['read', 'write', 'resume']
 function destination(raw) {
   const u = new URL(raw)
@@ -44,7 +45,7 @@ async function grant(token, key, client) {
   const g = a?.u.grants.find(
     (x) => x[key] === digest(token) && x[key + 'End'] > Date.now(),
   )
-  if (!g || (client && g.client !== client.client_id))
+  if (!g || a.u.blocked || (client && g.client !== client.client_id))
     throw new InvalidGrantError()
   return { a, g }
 }
@@ -53,6 +54,7 @@ async function issue(a, g) {
   const token = () => a.id + '.' + nonce(),
     access_token = token(),
     refresh_token = token()
+  track(a.u, 'Used ' + g.provider)
   delete g.code
   Object.assign(g, {
     access: digest(access_token),

@@ -10,6 +10,9 @@ import {
   findAccount,
   nameTaken,
   rename,
+  members,
+  block,
+  isAdmin,
   digest,
   save,
   load,
@@ -20,6 +23,7 @@ import { encode, verify, validUsername } from '../credentials.js'
 import { auth, consent, requestInfo } from '../oauth.js'
 import { mcp } from '../mcp.js'
 import { Invalid } from '../mutate.js'
+import { track, trackLogin, trackPages } from '../usage.js'
 const app = express()
 const active = (t) => !!t && (t.persistent === true || t.until > Date.now())
 const importDeviceKey = (encoded) =>
@@ -30,6 +34,9 @@ const importDeviceKey = (encoded) =>
     false,
     ['verify'],
   )
+// A sign-in must not fail because its usage entry could not be saved.
+const saveUsage = (a) =>
+  a.commit().catch((e) => console.warn('Usage not saved', e.name))
 export default app
 app.disable('x-powered-by')
 if (process.env.VERCEL) app.set('trust proxy', 1)
@@ -163,6 +170,7 @@ app.all(
           const secret = nonce()
           trusted.revision = nonce()
           trusted.fingerprint = digest(secret)
+          trackLogin(owner.u)
           await owner.commit()
           issueDevice(owner.id, secret, 400)
         } else if (!matched)
@@ -170,6 +178,10 @@ app.all(
             error:
               'This browser is not approved. Use your full account credentials.',
           })
+        if (matched) {
+          trackLogin(owner.u)
+          await saveUsage(owner)
+        }
         if (matched && trusted.persistent)
           issueDevice(owner.id, device.secret, 400)
         cookie(
@@ -201,11 +213,20 @@ app.all(
         if (await nameTaken(name))
           return res.status(409).json({ error: 'Choose a different username.' })
         u = newUser(name, await encode(b.password))
+        trackLogin(u, 'Created account')
         await save('accounts/' + id + '.json', u)
       } else if (!u || !(await verify(b.password, u.password)))
         return res
           .status(401)
           .json({ error: 'Incorrect username or password.' })
+      else if (u.blocked)
+        return res.status(403).json({
+          error: 'Your access has been removed. Contact the site admin.',
+        })
+      else {
+        trackLogin(u)
+        await saveUsage(a)
+      }
       cookie(sign('session', { id, key: u.session }, 43200))
       return res.json({})
     }
@@ -214,7 +235,8 @@ app.all(
       req.get('cookie')?.match(/(?:^|; *)mh=([^;]+)/)?.[1],
     )
     const a = ticket && (await account(ticket.id))
-    if (!a || ticket.key !== a.u.session) return res.status(401).json({})
+    if (!a || a.u.blocked || ticket.key !== a.u.session)
+      return res.status(401).json({})
     const { u } = a
     const trusted = u.trustedBrowser
     if (
@@ -225,6 +247,20 @@ app.all(
         digest(device.secret) !== trusted.fingerprint)
     )
       return res.status(401).json({})
+    const admin = isAdmin(a.id)
+    if (admin) res.set('X-Admin', '1')
+    if (has('admin')) {
+      if (!admin) return res.sendStatus(403)
+      if (!post) return res.json(await members())
+      if (typeof b.blocked !== 'boolean') return res.sendStatus(400)
+      if (isAdmin(b.id))
+        throw new Invalid('An admin account cannot be blocked.')
+      const target = await account(String(b.id))
+      if (!target) return res.status(404).json({ error: 'User not found.' })
+      block(target.u, b.blocked)
+      await target.commit()
+      return res.json({ blocked: target.u.blocked || null })
+    }
     const here =
       active(trusted) &&
       device?.id === a.id &&
@@ -244,6 +280,11 @@ app.all(
       })
     }
     if (post) {
+      if (has('usage')) {
+        const saved = trackPages(u, b.pages)
+        if (saved) await a.commit()
+        return res.json({ saved })
+      }
       if (has('bind')) {
         if (!here || !trusted.persistent || trusted.publicKey)
           return res.sendStatus(403)
@@ -309,6 +350,7 @@ app.all(
           return res
             .status(409)
             .json({ error: 'That username is already taken.' })
+        track(u, 'Changed username')
         await rename(a, name)
         return res.json({ username: name })
       }
@@ -323,6 +365,7 @@ app.all(
           b.newPassword === b.password
         )
           throw new Invalid('Choose a different 5–128 character password.')
+        track(u, 'Changed password')
         u.password = await encode(b.newPassword)
         delete u.trustedBrowser
         u.session = nonce()

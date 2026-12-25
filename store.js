@@ -1,4 +1,4 @@
-import { get, put, head, BlobPreconditionFailedError } from '@vercel/blob'
+import { get, put, head, list, BlobPreconditionFailedError } from '@vercel/blob'
 import {
   createHash,
   createHmac,
@@ -6,6 +6,7 @@ import {
   timingSafeEqual,
 } from 'node:crypto'
 import { data } from './data.js'
+import { track, actionName, summary } from './usage.js'
 import { mutate, Invalid } from './mutate.js'
 import { indiaDay, changeStatus, statuses, indiaTime } from './status.js'
 
@@ -36,7 +37,7 @@ export function open(kind, value) {
 }
 const memory = new Map()
 export class Conflict extends Error {}
-export async function load(path) {
+export async function load(path, forWrite = path.startsWith('accounts/')) {
   if (!process.env.VERCEL) return structuredClone(memory.get(path))
   const o = await get(path, {
     access: 'private',
@@ -46,7 +47,7 @@ export async function load(path) {
   if (!o) return
   if (o.statusCode !== 200 || !o.blob.etag) throw Error('Storage read failed')
   const value = await new Response(o.stream).json()
-  if (!path.startsWith('accounts/')) return { value }
+  if (!forWrite) return { value }
   const meta = await head(path)
   // Private GET responses can wrap ETags. Match the same revision, then use the exact storage API value for conditional writes.
   const norm = (x) =>
@@ -91,6 +92,14 @@ export function newUser(username, password) {
   return {
     username,
     password,
+    usage: {
+      created: new Date().toISOString(),
+      logins: 0,
+      days: {},
+      features: {},
+      pages: {},
+      events: [],
+    },
     session: nonce(),
     grants: [],
     files: {
@@ -156,6 +165,8 @@ export async function account(id) {
         )
       else u.files[file] = value
     }
+    const done = actionName(body)
+    if (done) track(u, actor ? done + ' with ' + actor : done, at)
     const next = current(),
       key = body.id || next.jobs.find((j) => !base.workspace.meta[j.id])?.id
     if (actor) {
@@ -201,4 +212,49 @@ export async function rename(a, name) {
     await save(alias(name), { id: a.id })
   a.u.username = name
   await a.commit()
+}
+// The owner's account id survives a username change. Set ADMIN_ACCOUNT_IDS to choose other admins.
+const admins = (process.env.ADMIN_ACCOUNT_IDS || digest('engrshuvodas'))
+  .split(',')
+  .map((x) => x.trim())
+export const isAdmin = (id) => admins.includes(id)
+async function accountPaths() {
+  if (!process.env.VERCEL)
+    return [...memory.keys()]
+      .filter((p) => p.startsWith('accounts/'))
+      .map((path) => ({ path }))
+  const found = []
+  let cursor
+  do {
+    const page = await list({ prefix: 'accounts/', limit: 1000, cursor })
+    for (const b of page.blobs)
+      found.push({ path: b.pathname, at: new Date(b.uploadedAt).toISOString() })
+    cursor = page.hasMore ? page.cursor : undefined
+  } while (cursor)
+  return found
+}
+export async function members(limit = 300) {
+  const paths = (await accountPaths()).sort((a, b) =>
+    (b.at || '').localeCompare(a.at || ''),
+  )
+  const users = []
+  for (let n = 0; n < Math.min(paths.length, limit); n += 15)
+    users.push(
+      ...(await Promise.all(
+        paths.slice(n, Math.min(n + 15, limit)).map(async ({ path, at }) => {
+          const id = path.slice(9, -5)
+          const u = (await load(path, false))?.value
+          return u && summary(id, u, isAdmin(id), at)
+        }),
+      )),
+    )
+  return { total: paths.length, users: users.filter(Boolean) }
+}
+export function block(u, blocked) {
+  if (!blocked) return delete u.blocked
+  u.blocked = new Date().toISOString()
+  // End every open session, AI connection and approved browser.
+  u.session = nonce()
+  u.grants = []
+  delete u.trustedBrowser
 }

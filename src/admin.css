@@ -1,0 +1,48 @@
+.admin-ui{display:grid;gap:18px}
+.admin-ui section{padding:20px}
+.admin-ui h2{font-size:16px;margin:0}
+.admin-ui h3{font-size:12px;margin:0 0 8px}
+.admin-ui p{margin:0;font-size:12px;color:var(--muted)}
+.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.admin-stats span{display:block;font-size:12px;font-weight:600}
+.admin-stats strong{display:block;margin-top:6px;font-size:27px}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:8px;height:150px;margin-top:16px}
+.bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0}
+.bars b{font-size:11px}
+.bars i{width:100%;max-width:34px;min-height:2px;flex:0 1 auto;border-radius:6px 6px 2px 2px;background:var(--chart)}
+.bars small{margin-top:6px;font-size:10px;color:var(--muted)}
+.admin-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.admin-tools h2{margin-right:auto}
+.admin-tools :is(input,select,button){min-height:38px;padding:7px 14px;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:22px;background:var(--field);color:var(--ink)}
+.admin-tools option{color:#222}
+#admin-notice:not(:empty){margin-bottom:12px;font-size:12px;font-weight:600}
+.member{border-top:1px solid var(--line)}
+.member summary{display:grid;grid-template-columns:38px minmax(0,1fr) 150px 60px 120px;gap:12px;align-items:center;padding:12px 4px;cursor:pointer;list-style:none;font-size:12px}
+.member summary::-webkit-details-marker{display:none}
+.member summary:hover{background:var(--hover);border-radius:12px}
+.member .name strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.member small{display:block;color:var(--muted);font-size:11px}
+.member .badge{justify-self:start;white-space:nowrap}
+.member .badge.blocked{color:#a92c45;background:#d9365424;border-color:#d9365440}
+.dark .member .badge.blocked{color:#ffb3c0}
+.member .more{display:grid;gap:18px;padding:8px 4px 20px}
+.member dl{display:flex;flex-wrap:wrap;gap:10px 32px;margin:0;font-size:12px}
+.member dt{font-size:11px;color:var(--muted)}
+.member dd{margin:2px 0 0;font-weight:600}
+.member .used{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.member :is(ul,ol){list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;scrollbar-width:thin}
+.member li{display:flex;justify-content:space-between;gap:12px;padding:6px 6px 6px 0;font-size:12px;border-bottom:1px solid var(--line)}
+.member li time{color:var(--muted);white-space:nowrap;font-size:11px}
+.member .more>button{justify-self:start;padding:9px 18px;border-radius:22px;font-size:12px;font-weight:600}
+.member .remove{color:#a92c45;border:1px solid #d9365466;background:#d936541a}
+.dark .member .remove{color:#ffb3c0}
+@media(max-width:1100px){.member .used{grid-template-columns:1fr}}
+@media(max-width:740px){
+ .admin-stats{grid-template-columns:1fr 1fr}
+ .member summary{grid-template-columns:38px minmax(0,1fr) auto}
+ .member .seen{display:none}
+ .bars{gap:4px}
+ .admin-tools h2{flex-basis:100%}
+ .admin-tools input{flex:1;min-width:0}
+}
+.login .signup-note{margin:12px 0 0;font-size:12px}

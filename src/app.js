@@ -6,6 +6,7 @@ import '@fontsource-variable/manrope/index.css'
 import './style.css'
 import './glass.css'
 import { connections, bindConnections, authorize } from './connections.js'
+import { admin, bindAdmin } from './admin.js'
 import { sky, ribbon } from './sky.js'
 import { marked } from 'marked'
 import purify from 'dompurify'
@@ -36,6 +37,7 @@ import {
   BookOpen,
   Settings,
   LockKeyhole,
+  ShieldCheck,
   Plus,
   Pencil,
   Trash2,
@@ -77,6 +79,7 @@ const icons = () =>
       BookOpen,
       Settings,
       LockKeyhole,
+      ShieldCheck,
       Plus,
       Pencil,
       Trash2,
@@ -120,6 +123,7 @@ const pages = [
   'Skill match',
   'AI Work Log',
   'AI Connections',
+  'Admin',
 ]
 const nav = [
   'layout-dashboard',
@@ -135,6 +139,7 @@ const nav = [
   'sparkles',
   'bot',
   'sparkles',
+  'shield-check',
 ]
 const fmt = (d, year = false) =>
   !d || d === '—'
@@ -174,7 +179,28 @@ let db,
   query = '',
   busy = false,
   selected = '',
-  epoch = 0
+  epoch = 0,
+  isAdmin = false,
+  views = {}
+function countView() {
+  if (page !== 13) views[pages[page]] = (views[pages[page]] || 0) + 1
+}
+// Feature usage for the admin page. The server accepts it at most once an hour.
+async function sendViews() {
+  if (!db || saving || savingForm || !Object.keys(views).length) return
+  const sent = views
+  views = {}
+  const saved = await fetch(api + '?usage', {
+    method: 'POST',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
+    body: JSON.stringify({ pages: sent }),
+  })
+    .then(async (r) => r.ok && (await r.json()).saved)
+    .catch(() => false)
+  if (!saved)
+    for (const k in sent) views[k] = (views[k] || 0) + sent[k]
+}
 const post = (action, password) =>
   fetch(api + '?' + action, {
     method: 'POST',
@@ -184,6 +210,8 @@ const post = (action, password) =>
 function login(error = '', signup = false) {
   epoch++
   db = null
+  isAdmin = false
+  views = {}
   modal.close()
   modal.innerHTML = ''
   selected = ''
@@ -192,7 +220,7 @@ function login(error = '', signup = false) {
   syncedAt = ''
   syncState = 'Sync now'
   query = ''
-  root.innerHTML = `<div class="login"><form>${brand}<h1>${signup ? 'Create account' : 'Welcome back'}</h1><p>${signup ? 'Choose a unique username and a password of at least 5 characters. Keep them safe.' : 'Sign in to your private job search dashboard.'}</p><label for="username">Username or email</label><div class="pass"><input id="username" required autocomplete="username" minlength="3" maxlength="100" placeholder="Your username or email"></div><label for="pass">Dashboard password</label><div class="pass"><input type="password" id="pass" required minlength="${signup ? 5 : 1}" maxlength="128" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="Enter password"><button type="button" aria-label="Show password" id="eye">${i('eye')}</button></div><button class="primary" type="submit">${signup ? 'Create account' : 'Sign in'} ${i('arrow-right')}</button><button id="switch-account" type="button">${signup ? 'Back to sign in' : 'Create an account'}</button><small role="alert">${esc(error)}</small></form></div>`
+  root.innerHTML = `<div class="login"><form>${brand}<h1>${signup ? 'Create account' : 'Welcome back'}</h1><p>${signup ? 'Choose a unique username and a password of at least 5 characters. Keep them safe.' : 'Sign in to your private job search dashboard.'}</p><label for="username">Username or email</label><div class="pass"><input id="username" required autocomplete="username" minlength="3" maxlength="100" placeholder="Your username or email"></div><label for="pass">Dashboard password</label><div class="pass"><input type="password" id="pass" required minlength="${signup ? 5 : 1}" maxlength="128" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="Enter password"><button type="button" aria-label="Show password" id="eye">${i('eye')}</button></div><button class="primary" type="submit">${signup ? 'Create account' : 'Sign in'} ${i('arrow-right')}</button>${signup ? '<p class="signup-note">The site owner can see your username, sign-in times and which features you use.</p>' : ''}<button id="switch-account" type="button">${signup ? 'Back to sign in' : 'Create an account'}</button><small role="alert">${esc(error)}</small></form></div>`
   icons()
   $('#eye').onclick = () => {
     let p = $('#pass')
@@ -1293,6 +1321,7 @@ function extraView() {
       10: matches,
       11: worklog,
       12: connections,
+      13: admin,
       2: reminders,
     }[page] || (() => '')
   )()
@@ -1384,7 +1413,7 @@ async function operate(t) {
 
 function render() {
   document.body.classList.toggle('dark', db.workspace.theme === 'dark')
-  root.innerHTML = `<aside>${brand}<nav>${pageOrder.map((k) => `${{ 0: '<span class="group-label">Workspace</span>', 9: '<span class="group-label">Insights</span>', 12: '<span class="group-label">Settings</span>', 7: '<span class="group-label">Personal</span>' }[k] || ''}<button class="${page === k ? 'active' : ''}" aria-label="${pages[k]}" data-action="page${k}">${i(nav[k])}<span>${pages[k]}</span></button>`).join('')}</nav><footer><div class="who"><b class="avatar">${esc(
+  root.innerHTML = `<aside>${brand}<nav>${[...pageOrder, ...(isAdmin ? [13] : [])].map((k) => `${{ 0: '<span class="group-label">Workspace</span>', 9: '<span class="group-label">Insights</span>', 12: '<span class="group-label">Settings</span>', 7: '<span class="group-label">Personal</span>', 13: '<span class="group-label">Owner</span>' }[k] || ''}<button class="${page === k ? 'active' : ''}" aria-label="${pages[k]}" data-action="page${k}">${i(nav[k])}<span>${pages[k]}</span></button>`).join('')}</nav><footer><div class="who"><b class="avatar">${esc(
     db.workspace.profile.name
       .split(/\s+/)
       .slice(0, 2)
@@ -1395,6 +1424,7 @@ function render() {
  ${page === 2 || page >= 6 ? extraView() : page <= 1 ? `<div class="${page === 0 ? 'grid' : ''}"><section class="table"><div class="tools"><h2>${page === 2 ? 'Scheduled follow-ups' : 'Applications'} <sup id="count"></sup></h2><label>${i('search')}<input aria-label="Search jobs" id="search" placeholder="Search jobs or references" value="${esc(query)}"></label>${page !== 2 ? '<select aria-label="Filter status">' + types.map((t, k) => '<option ' + (k === filter ? 'selected' : '') + '>' + t + '</option>').join('') + '</select>' : ''}</div><div id="entries"></div></section></div>` : page === 3 ? `${library()}<section class="docs"><button data-action="report">${i('book-open')}Application report${i('chevron-right')}</button><button data-action="review">${i('file-text')}Resume review${i('chevron-right')}</button></section>` : page === 5 ? passwordForm() : `<section class="activity">${statusTimeline()}${markdown(db.activity)}</section>`}</main>`
   if (page === 5) bindSettings()
   if (page === 12) bindConnections()
+  if (page === 13) bindAdmin()
   syncText(syncState)
   if (page === 6) bindBoard()
   if (page <= 1) {
@@ -1422,6 +1452,8 @@ async function refresh() {
     if (turn !== epoch || saving || savingForm) return
     if (r.status === 401) return login()
     if (!r.ok) throw Error('Sync failed')
+    isAdmin = r.headers.get('X-Admin') === '1'
+    if (page === 13 && !isAdmin) page = 0
     const next = await r.json()
     if (turn !== epoch || saving || savingForm) return
     syncText('Synced', r.headers.get('X-Sync-Time') || Date.now())
@@ -1429,6 +1461,8 @@ async function refresh() {
     if (!next.unchanged) {
       if (!db && location.hash === '#settings') page = 12
       if (!db && location.hash === '#security') page = 5
+      if (!db && location.hash === '#admin' && isAdmin) page = 13
+      if (!db) countView()
       db = next
       if (location.hash.startsWith('#authorize=')) {
         await authorize()
@@ -1484,11 +1518,13 @@ document.onclick = async (e) => {
     page = f < 0 ? 2 : 1
     filter = Math.max(0, f)
   }
+  countView()
   render()
   history.replaceState(
     null,
     '',
-    page === 12 ? '#settings' : page === 5 ? '#security' : location.pathname,
+    { 12: '#settings', 5: '#security', 13: '#admin' }[page] ||
+      location.pathname,
   )
   window.scrollTo(0, 0)
 }
@@ -1585,6 +1621,7 @@ setInterval(() => {
     refresh()
 }, 600000)
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) sendViews()
   if (!document.hidden && db && !location.hash.startsWith('#authorize=')) {
     refresh()
     if (page === 12) bindConnections()
