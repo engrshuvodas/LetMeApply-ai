@@ -10,7 +10,7 @@ import { mutate, Invalid } from './mutate.js'
 import { indiaDay, changeStatus, statuses, indiaTime } from './status.js'
 
 export const origin = process.env.VERCEL
-  ? 'https://mission-hired-saas.vercel.app'
+  ? 'https://letmeapply-ai.vercel.app'
   : 'http://127.0.0.1:4198'
 export const resource = origin + '/mcp'
 export const digest = (s) => createHash('sha256').update(s).digest('hex')
