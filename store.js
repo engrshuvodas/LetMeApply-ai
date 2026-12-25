@@ -243,22 +243,27 @@ async function accountPaths() {
   } while (cursor)
   return found
 }
+// Accounts made by the automated checks have these exact random names.
+const isDemo = (name) =>
+  /^(demo-[a-z0-9_-]{14}|check-[a-f0-9]{20}|cli-[a-f0-9]{32})$/.test(name)
 export async function members(limit = 300) {
   const paths = (await accountPaths()).sort((a, b) =>
     (b.at || '').localeCompare(a.at || ''),
   )
   const users = []
+  let hidden = 0
   for (let n = 0; n < Math.min(paths.length, limit); n += 15)
     users.push(
       ...(await Promise.all(
         paths.slice(n, Math.min(n + 15, limit)).map(async ({ path, at }) => {
           const id = path.slice(9, -5)
           const u = (await load(path, false))?.value
+          if (u && isDemo(u.username)) return void hidden++
           return u && summary(id, u, isAdmin(id), at)
         }),
       )),
     )
-  return { total: paths.length, users: users.filter(Boolean) }
+  return { total: paths.length - hidden, users: users.filter(Boolean) }
 }
 export function block(u, blocked) {
   if (!blocked) return delete u.blocked

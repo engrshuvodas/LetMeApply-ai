@@ -27,6 +27,15 @@ test('only the admin sees usage and can remove or restore access', async (t) => 
   )
   const user = cookie(await post('register', { username: 'member', password }))
   const id = digest('member')
+  // Accounts made by automated checks are neither listed nor counted.
+  for (const username of [
+    'demo-kzs-oo7vqvsrrm',
+    'check-5e7cb556c367d5051a0b',
+    'cli-8f9dfde39e6a934bf5a1a970f0344254',
+  ])
+    assert.equal((await post('register', { username, password })).status, 200)
+  // A person may still have a name that starts the same way.
+  await post('register', { username: 'demo-rahim', password })
   const synced = await get('sync', user)
   assert.equal(synced.status, 200)
   assert.equal(synced.headers.get('x-admin'), null)
@@ -67,7 +76,12 @@ test('only the admin sees usage and can remove or restore access', async (t) => 
   for (const secret of ['Private Company', 'password', 'salt', 'session'])
     assert.ok(!body.includes(secret), secret)
   const { total, users } = JSON.parse(body)
-  assert.equal(total, 2)
+  assert.equal(total, 3)
+  assert.deepEqual(users.map((u) => u.username).sort(), [
+    'demo-rahim',
+    'engrshuvodas',
+    'member',
+  ])
   const seen = users.find((u) => u.id === id)
   assert.equal(seen.logins, 2)
   assert.equal(seen.applications, 1)
