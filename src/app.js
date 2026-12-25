@@ -580,6 +580,9 @@ function passwordForm() {
     i('eye') +
     '</button></div>'
   return (
+    '<section class="security" style="margin-bottom:18px"><div class="who"><span class="ico">' +
+    i('user-round') +
+    '</span><h2>Change username</h2></div><p>Your applications, documents and AI connections stay the same. The old username stops working.</p><form id="change-username"><label for="new-username">New username or email</label><div class="pass"><input id="new-username" name="newUsername" required autocomplete="off" minlength="3" maxlength="100"></div><label for="username-password">Current password</label><div class="pass"><input id="username-password" name="password" type="password" required autocomplete="current-password" maxlength="256"></div><div role="alert" id="username-notice" style="font-size:13px;margin-bottom:16px"></div><button class="primary" type="submit">Change username</button></form></section>' +
     '<section class="security"><div class="who"><span class="ico">' +
     i('lock-keyhole') +
     '</span><h2>Change password</h2></div><p>Use 5–128 characters. Changing your password signs you out on every device and disconnects all AI clients.</p><form id="change-password">' +
@@ -590,9 +593,46 @@ function passwordForm() {
     '<section class="security" style="margin-top:18px"><h2>Quick sign-in</h2><p>Approve one private browser for 90 days or choose no time limit. Clearing site data removes its saved key. Anyone using that browser profile can sign in with admin / admin, even after sign out. Approving a new browser or changing the main password cancels the previous approval.</p><div id="browser-trust">Checking approval…</div></section>'
   )
 }
+function bindUsername() {
+  const form = $('#change-username')
+  const notice = $('#username-notice')
+  const button = form.querySelector('[type=submit]')
+  form.onsubmit = async (e) => {
+    e.preventDefault()
+    if (button.disabled) return
+    button.disabled = true
+    notice.style.color = '#ac3929'
+    notice.textContent = ''
+    try {
+      const r = await fetch(api + '?username', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-LetMeApply': '1' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      })
+      if (r.status === 401) return login('Session expired. Sign in again.')
+      if (r.status === 429) {
+        notice.textContent = 'Too many attempts. Try again in 10 minutes.'
+        return
+      }
+      const result = await r.json()
+      if (r.ok) {
+        form.reset()
+        notice.style.color = 'var(--green)'
+      }
+      notice.textContent = r.ok
+        ? 'Username changed. Next time sign in as ' + result.username + '.'
+        : result.error || 'Could not change the username.'
+    } catch {
+      notice.textContent = 'Connection interrupted. Please retry.'
+    } finally {
+      button.disabled = false
+    }
+  }
+}
 let changingPassword = false
 function bindSettings() {
   showTrust()
+  bindUsername()
   const form = $('#change-password')
   const notice = $('#notice')
   const button = form.querySelector('[type=submit]')

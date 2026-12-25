@@ -181,3 +181,24 @@ export async function account(id) {
   }
   return { id, u, current, apply, commit: () => save(path, u, record.etag) }
 }
+// An account keeps its original id when renamed, so its documents and connections stay valid.
+// The new name is a small pointer to that id. Old names stay reserved but stop signing in.
+const alias = (name) => 'aliases/' + digest(name) + '.json'
+export async function findAccount(name) {
+  const direct = await account(digest(name))
+  if (direct?.u.username === name) return direct
+  const link = await load(alias(name))
+  const a = link && (await account(link.value.id))
+  if (a?.u.username === name) return a
+}
+export async function nameTaken(name, id) {
+  if (digest(name) === id) return false
+  const link = await load(alias(name))
+  return (!!link && link.value.id !== id) || !!(await account(digest(name)))
+}
+export async function rename(a, name) {
+  if (digest(name) !== a.id && !(await load(alias(name))))
+    await save(alias(name), { id: a.id })
+  a.u.username = name
+  await a.commit()
+}

@@ -7,6 +7,9 @@ import {
   open,
   nonce,
   account,
+  findAccount,
+  nameTaken,
+  rename,
   digest,
   save,
   load,
@@ -54,6 +57,7 @@ const limit = rateLimit({
       'login',
       'register',
       'password',
+      'username',
       'trust',
       'pair',
       'challenge',
@@ -103,7 +107,7 @@ app.all(
     if (post && has('pair')) {
       if (!validUsername(b.username))
         return res.sendStatus(400)
-      const id = digest(b.username)
+      const id = (await findAccount(b.username))?.id ?? digest(b.username)
       const fingerprint =
         device?.id === id ? digest(device.secret) : issueDevice(id)
       return res.json({ fingerprint })
@@ -187,14 +191,14 @@ app.all(
           error:
             'Use an email or a 3–40 character username, and a 5–128 character password.',
         })
-      const id = digest(name),
-        a = await account(id)
+      const a = has('register') ? undefined : await findAccount(name)
+      const id = a?.id ?? digest(name)
       let u = a?.u
       if (has('register')) {
         // admin / admin is reserved for approved browsers, so it could never sign in here.
         if (name === 'admin' && b.password === 'admin')
           return res.status(400).json({ error: 'Choose a different password.' })
-        if (a)
+        if (await nameTaken(name))
           return res.status(409).json({ error: 'Choose a different username.' })
         u = newUser(name, await encode(b.password))
         await save('accounts/' + id + '.json', u)
@@ -288,6 +292,25 @@ app.all(
         }
         await a.commit()
         return res.json({ until: u.trustedBrowser.until })
+      }
+      if (has('username')) {
+        const name = String(b.newUsername || '')
+          .trim()
+          .toLowerCase()
+        if (!validUsername(name))
+          throw new Invalid('Use an email or a 3–40 character username.')
+        if (name === u.username)
+          throw new Invalid('Choose a different username.')
+        if (!(await verify(b.password, u.password)))
+          return res.status(403).json({ error: 'Incorrect current password.' })
+        if (name === 'admin' && b.password === 'admin')
+          throw new Invalid('Choose a different username.')
+        if (await nameTaken(name, a.id))
+          return res
+            .status(409)
+            .json({ error: 'That username is already taken.' })
+        await rename(a, name)
+        return res.json({ username: name })
       }
       if (has('password')) {
         if (!(await verify(b.password, u.password)))
