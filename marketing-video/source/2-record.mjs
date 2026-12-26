@@ -13,6 +13,8 @@ const { chromium } = need('@playwright/test')
 const express = need('express')
 const app = (await import(pathToFileURL(path.join(dir, 'api/index.js')))).default
 app.use(express.static('dist'))
+const { addresses } = await import(pathToFileURL(path.join(dir, 'src/routes.js')))
+app.get(addresses, (req, res) => res.sendFile('index.html', { root: 'dist' }))
 const out = path.join(here, '../build/shots')
 fs.rmSync(out, { recursive: true, force: true })
 fs.mkdirSync(out, { recursive: true })
