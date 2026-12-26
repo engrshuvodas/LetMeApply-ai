@@ -7,6 +7,7 @@ import './glass.css'
 import './landing.css'
 import { connections, bindConnections, authorize } from './connections.js'
 import { admin, bindAdmin } from './admin.js'
+import { historyPanel, stepEditor, bindSteps, readSteps } from './form-history.js'
 import { bookmarklet, captured } from './capture.js'
 import { sky, ribbon } from './sky.js'
 import { routes } from './routes.js'
@@ -491,7 +492,7 @@ function detail(id) {
     modal.close()
     return
   }
-  modal.innerHTML = `<div class="bar"><strong>${j ? 'Application details' : 'Document'}</strong><button aria-label="Close" data-action="close">${i('x')}</button></div><div class="inside">${j ? `<div class="who">${avatar(j)}<div><h2>${esc(j.company)}</h2>${esc(j.role)}</div></div><div class="meta">${badge(j)}<a class="primary" href="${esc(j.url)}" target="_blank" rel="noopener">Job post ${i('arrow-up-right')}</a></div>${foundOn(j)}<div class="dates">Applied <b>${applicationDate(j)}</b> Follow-up <b>${fmt(j.follow, true)}</b></div>${commentsPanel(j)}${editor(j)}${statusTimeline(j)}${related(j)}${markdown(j.body)}` : markdown(doc)}</div>`
+  modal.innerHTML = `<div class="bar"><strong>${j ? 'Application details' : 'Document'}</strong><button aria-label="Close" data-action="close">${i('x')}</button></div><div class="inside">${j ? `<div class="who">${avatar(j)}<div><h2>${esc(j.company)}</h2>${esc(j.role)}</div></div><div class="meta">${badge(j)}<a class="primary" href="${esc(j.url)}" target="_blank" rel="noopener">Job post ${i('arrow-up-right')}</a></div>${foundOn(j)}<div class="dates">Applied <b>${applicationDate(j)}</b> Follow-up <b>${fmt(j.follow, true)}</b></div>${historyPanel(j, esc, stamp, cmd)}${commentsPanel(j)}${editor(j)}${statusTimeline(j)}${related(j)}${markdown(j.body)}` : markdown(doc)}</div>`
   dirty = false
   if (j)
     $('#stage').onchange = () => {
@@ -896,7 +897,7 @@ async function write(kind, id, values, version = db.version) {
       control.innerHTML = i(dark ? 'sun' : 'moon') + (dark ? 'Light' : 'Dark')
       icons()
     } else render()
-    if (kind === 'comment') detail(id)
+    if (kind === 'comment' || kind === 'formSteps') detail(id)
     notify('Saved to workspace')
   } catch (err) {
     syncText('Retry sync')
@@ -914,6 +915,7 @@ function form(title, kind, id, html, submit = 'Save to workspace') {
   const f = $('.editform'),
     problem = f.querySelector('.problem'),
     save = f.querySelector('[type=submit]')
+  bindSteps(f, kind === 'formSteps')
   if (kind === 'job') {
     const validate = () => {
       const existing = duplicate(db.jobs, {
@@ -935,6 +937,9 @@ function form(title, kind, id, html, submit = 'Save to workspace') {
     save.textContent = 'Saving…'
     problem.textContent = ''
     try {
+      const steps = readSteps(f)
+      if (steps.length) v.steps = steps
+      if (kind === 'formSteps' && !steps.length) throw Error('Add at least one step.')
       if (v.file?.size) {
         if (v.file.size > 2097152) throw Error('PDF must be 2 MB or smaller.')
         v.file = await new Promise((ok, no) => {
@@ -1030,7 +1035,8 @@ function jobForm(id, found) {
       f('resume', 'Resume used', docs('Resume')) +
       f('letter', 'Cover letter used', docs('Cover letter')) +
       f('description', 'Job description', 'area') +
-      f('notes', 'Notes and answers', 'area') +
+      stepEditor +
+      f('notes', 'Additional notes', 'area') +
       '<small class="wide">Choosing Applied with a blank date uses today in India and sets a seven-day follow-up. Review and skipped stages clear those dates.</small>',
   )
 }
@@ -1392,6 +1398,8 @@ async function operate(t) {
   const j = findJob(id)
   try {
     switch (act) {
+      case 'steps':
+        return form('Add form steps · ' + j.company, 'formSteps', id, stepEditor)
       case 'comment':
         return form(
           'Add comment · ' + j.company,

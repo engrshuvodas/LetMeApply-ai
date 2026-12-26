@@ -138,6 +138,7 @@ test('MCP discovery, consent, PKCE, per-user writes, rotation and disconnect', a
       (t) => t.name,
     )
     assert.equal(tools.includes('add_application'), write)
+    assert.equal(tools.includes('record_form_steps'), write)
     assert.equal(tools.includes('get_resume'), write)
     const call = async (name, args) => {
       const reply = await json(rpc('tools/call', { name, arguments: args }))
@@ -153,6 +154,10 @@ test('MCP discovery, consent, PKCE, per-user writes, rotation and disconnect', a
         role: 'Tester',
         url: 'https://example.org/role',
       })
+      const fields = [{ label: 'Preferred location?', value: 'Remote only' }]
+      await call('record_form_steps', { id, steps: [{ title: 'Basics', fields }] })
+      const details = await call('get_application', { id })
+      assert.deepEqual(details.job.formSteps[0].fields, fields)
       await call('add_comment', { id, text: 'Testing' })
       await call('update_status', { id, status: 'On hold' })
       await call('add_work_log', {
@@ -162,7 +167,8 @@ test('MCP discovery, consent, PKCE, per-user writes, rotation and disconnect', a
       })
       const db = await json(get(api + 'sync', cookie))
       assert.equal(db.jobs[0].status, 'On hold')
-      assert.equal(db.workspace.logs.length, 4)
+      assert.equal(db.workspace.logs.length, 5)
+      assert.deepEqual(db.jobs[0].formSteps[0].fields, fields)
       const fails = async (name, args) => {
         const reply = await json(rpc('tools/call', { name, arguments: args }))
         assert.ok(reply.result.isError, name)

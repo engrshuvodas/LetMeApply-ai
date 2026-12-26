@@ -371,6 +371,7 @@ Connector availability may depend on your account and organization settings.
 | `add_application` | Write | Record a new job application. |
 | `update_status` | Write | Update application progress. |
 | `add_comment` | Write | Add application notes. |
+| `record_form_steps` | Write | Append ordered pages with the original questions, answers and results. |
 | `add_work_log` | Write | Record AI-related activities. |
 | `save_document` | Write | Save a cover letter or tailored resume for a job. |
 | `save_interview` | Write | Schedule or update an interview. |
@@ -399,6 +400,10 @@ After connecting a compatible AI assistant, try prompts such as:
 
 <details>
 <summary><b>Application Management</b></summary>
+
+Open an application and choose **Form history → Add steps**. Record the search, filters and route to the form, then each page and field in order. Use the original wording, selected options, filenames, consent decisions and any receipt or error. Blank answers are shown explicitly. Save corrections as later steps. Older notes remain available. The dashboard cannot observe other sites automatically.
+
+> As you fill each page, use record_form_steps to save every question and exact response in order. Include how you found the job, the public posting and application links, and the outcome of each step. Leave secrets and private links out. Wait for my approval before submitting.
 
 <br>
 

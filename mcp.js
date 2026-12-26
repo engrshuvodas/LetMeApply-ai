@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
+import { stepsSchema } from './form-steps.js'
 import { z } from 'zod'
 import { access } from './oauth.js'
 import { resource, origin, load, Conflict } from './store.js'
@@ -25,7 +26,12 @@ export async function mcp(req, res) {
   }
   if (req.method !== 'POST') return res.set('Allow', 'POST').sendStatus(405)
   const { a, g } = session
-  const server = new McpServer({ name: 'letmeapply-ai', version: '1.0.0' })
+  const server = new McpServer(
+    { name: 'letmeapply-ai', version: '1.0.0' },
+    {
+      instructions: 'When tracking form filling, use record_form_steps for each page in order. Start with search terms, filters and public links followed. Preserve original questions, exact answers, blank fields, selected options, filenames and observed results. Omit secrets and private links. Never infer missing answers or replace steps with summaries. Wait for user approval before submitting.',
+    },
+  )
   const tool = (name, description, inputSchema, run, write = false) =>
     server.registerTool(
       name,
@@ -198,7 +204,7 @@ export async function mcp(req, res) {
       )
     write(
       'add_application',
-      'Track a shortlisted role. Does not submit to employers.',
+      'Track a shortlisted role. Include steps for how you found the posting and reached the form. Continue with record_form_steps. Does not submit to employers.',
       {
         company: short,
         role: short,
@@ -222,11 +228,18 @@ export async function mcp(req, res) {
         location: short.optional(),
         description: note.optional(),
         skills: note.optional(),
+        steps: stepsSchema.optional(),
       },
       (v) => ({
         kind: 'job',
         values: { ...v, status: 'Shortlisted for review' },
       }),
+    )
+    write(
+      'record_form_steps',
+      'Append the actual application journey in order, one step per page. Include every visible question and its exact answer, even blanks, choices, file names and consent. Record corrections as new steps. Never include secrets, codes or private links. Record only observed actions and results. Does not submit or change status.',
+      { id, steps: stepsSchema },
+      ({ id, steps }) => ({ kind: 'formSteps', id, values: { steps } }),
     )
     write(
       'update_status',
@@ -242,7 +255,7 @@ export async function mcp(req, res) {
     )
     write(
       'add_work_log',
-      'Record verified work on an existing application.',
+      'Record research on an existing application. For form filling use record_form_steps with exact fields and answers instead of a summary.',
       { id, reason: note, fields: note },
       (v) => ({ kind: 'log', ...v }),
     )

@@ -1,0 +1,88 @@
+.form-history,
+.step-editor {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+  min-width: 0;
+  line-height: 1.55;
+}
+.step-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.form-history details {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.form-history summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.form-history small,
+.form-history a {
+  display: block;
+  margin-top: 4px;
+}
+.form-history small,
+.step-editor p,
+.form-history em {
+  color: var(--muted);
+}
+.form-history ol {
+  padding-left: 22px;
+}
+.form-history li {
+  margin: 14px 0;
+}
+.form-history li::marker,
+.step-editor legend {
+  color: var(--green);
+  font-weight: 700;
+}
+.form-history .answer {
+  background: var(--field);
+  padding: 10px 12px;
+  border-radius: 9px;
+  margin-top: 5px;
+}
+.step-editor fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+  background: var(--field);
+}
+.step-editor label {
+  display: block;
+  margin: 8px 0;
+}
+.step-editor .pages {
+  counter-reset: page-step;
+}
+.step-editor .questions {
+  counter-reset: question;
+}
+.form-page {
+  counter-increment: page-step;
+}
+.form-page > legend::after {
+  content: ' ' counter(page-step);
+}
+.form-question {
+  counter-increment: question;
+}
+.form-question > legend::after {
+  content: ' ' counter(question);
+}
+.step-editor [data-step^='remove'] {
+  font-size: 12px;
+  color: var(--peach);
+}

@@ -175,6 +175,7 @@ export async function account(id) {
         status: 'Status updated to ' + body.status,
         comment: 'Added comment',
         log: 'Work logged',
+        formSteps: 'Recorded form steps',
         interview: 'Interview saved',
         document: 'Document saved',
         followup: 'Follow-up updated',
@@ -190,6 +191,7 @@ export async function account(id) {
             interview: () =>
               body.values.round + ' · ' + body.values.when.replace('T', ' '),
             document: () => body.values.kind + ' · ' + body.values.name,
+            formSteps: () => body.values.steps.map(s => s.title).join(' → '),
             followup: () => body.values.date || 'Cleared',
           }[body.kind]?.() ||
           body.fields || body.values?.text || body.values?.description || '',

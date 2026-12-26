@@ -1,3 +1,4 @@
+import { stepsSchema } from './form-steps.js'
 import { randomUUID } from 'node:crypto'
 import { statuses, recordChange, indiaTime } from './status.js'
 import { duplicate, plus, profileKeys } from './workspace.js'
@@ -50,7 +51,33 @@ export function mutate(
   const uid = () => randomUUID()
   let note
   check(v && typeof v === 'object' && typeof id === 'string')
-  if (kind === 'comment') {
+  function appendSteps(meta) {
+    const parsed = stepsSchema.safeParse(v.steps)
+    check(parsed.success, 'Check the step titles, field labels and answer lengths.')
+    const history = [...(meta.formSteps || [])]
+    for (const step of parsed.data) {
+      if (step.url) {
+        check(address(step.url), 'Use a public HTTP or HTTPS page link.')
+        const url = new URL(step.url)
+        const keys = [...url.searchParams.keys(), ...new URLSearchParams(url.hash.slice(1)).keys()]
+        check(!keys.some(key => /^(?:access_token|refresh_token|id_token|token|api_key|password|sessionid|signature|x-amz-signature)$/i.test(key)), 'Remove private tokens from the page link.')
+      }
+      check(step.fields.length || step.action?.trim() || step.result?.trim(), 'Record a field, action or result for each step.')
+      for (const field of step.fields) {
+        check(!field.value || !/\b(password|passcode|otp|one.time (code|password)|cvv|cvc|access token|api key|security code)\b/i.test(field.label + ' ' + (field.type || '')), 'Leave passwords, security codes and credentials blank.')
+      }
+      history.push({ ...step, recordedAt: at })
+    }
+    check(JSON.stringify(history).length <= 250000, 'Form history is too large.')
+    meta.formSteps = history
+  }
+  if (kind === 'formSteps') {
+    check(job, 'Job not found.')
+    const meta = w.meta[id] ??= {}
+    appendSteps(meta)
+    meta.updatedAt = at
+    note = 'Recorded form steps · ' + job.company
+  } else if (kind === 'comment') {
     check(job, 'Job not found.')
     const { reference, text } = pick(v, ['reference', 'text'])
     check(reference || text, 'Enter a reference or a comment.')
@@ -267,6 +294,8 @@ export function mutate(
         'replied',
         'deadline',
       ])
+      if (job?.formSteps) m.formSteps = job.formSteps
+      if (v.steps !== undefined) appendSteps(m)
       // Older tabs and assistants may not send these, so keep what is saved.
       Object.assign(
         m,

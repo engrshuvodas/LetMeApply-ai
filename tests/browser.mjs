@@ -87,7 +87,8 @@ try {
     }),
   )
   const { tools } = await client.listTools()
-  assert.equal(tools.length, 11)
+  assert.ok(tools.some(t => t.name === 'record_form_steps'))
+  assert.equal(tools.length, 12)
   const added = await client.callTool({
     name: 'add_application',
     arguments: {
@@ -100,6 +101,22 @@ try {
   await p.goto(url + '/')
   await p.getByText('Demo Studios', { exact: true }).first().waitFor()
   await p.setViewportSize({ width: 1366, height: 820 })
+  await p.locator('#entries [data-job]').first().click()
+  await p.getByRole('button',{name:'Add steps'}).click()
+  await p.getByLabel('Page or section').fill('Contact')
+  await p.getByLabel('How you got here').fill('Search → Careers → Apply')
+  await p.getByText('+ Add field').click()
+  await p.getByLabel('Original question').fill('Why <test>?')
+  await p.getByLabel('Exact answer').fill('First line\nSecond line')
+  await p.getByText('+ Add step',{exact:true}).click()
+  await p.getByLabel('Page or section').last().fill('Review')
+  await p.getByLabel('Result').last().fill('Saved draft')
+  await p.locator('.editform [type=submit]').click()
+  await p.getByText('Form history · 2').waitFor()
+  assert.equal(await p.locator('.answer').textContent(),'First line\nSecond line')
+  await p.getByText('Why <test>?').waitFor()
+  await p.getByText('Saved draft').waitFor()
+  await p.locator('dialog [aria-label=Close]').click()
   await p.getByRole('button', { name: 'AI Connections', exact: true }).click()
   await p.getByText('Disconnect', { exact: true }).click()
   await p.getByText('No apps connected yet').waitFor()
