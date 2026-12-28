@@ -29,7 +29,7 @@ export async function mcp(req, res) {
   const server = new McpServer(
     { name: 'letmeapply-ai', version: '1.0.0' },
     {
-      instructions: 'When tracking form filling, use record_form_steps for each page in order. Start with search terms, filters and public links followed. Preserve original questions, exact answers, blank fields, selected options, filenames and observed results. Omit secrets and private links. Never infer missing answers or replace steps with summaries. Wait for user approval before submitting.',
+      instructions: 'At the start of a job search or application task, call get_profile for the signed-in user’s current role, location, authorization and review preferences. Check list_jobs for duplicates and use get_resume when available. Keep drafts pending review. Never submit or send an application without explicit approval for that application after review. When tracking form filling, use record_form_steps for each page in order. Start with search terms, filters and public links followed. Preserve original questions, exact answers, blank fields, selected options, filenames and observed results. Omit secrets and private links. Never infer missing answers or replace steps with summaries. Wait for user approval before submitting.',
     },
   )
   const tool = (name, description, inputSchema, run, write = false) =>
